@@ -808,9 +808,55 @@ function enterApp(store){
 }
 function logout(){
   clearSess();
+  try{ localStorage.removeItem('rs_prev_sess'); }catch(e){}
   S.nik=''; S.nama=''; S.role=''; S.kode=''; S.namaToko='';
   document.getElementById('navbar').classList.add('hide');
   showScreen('scr-login');
+}
+/* Toggle mode admin (tekan tahan Dashboard 3 detik) */
+function toggleAdmin(){
+  if(S.role==='admin'){
+    var prev=null;
+    try{ prev=JSON.parse(localStorage.getItem('rs_prev_sess')); }catch(e){}
+    if(prev && prev.role){
+      S.nik=prev.nik||''; S.nama=prev.nama||''; S.role=prev.role;
+      S.kode=prev.kode||''; S.namaToko=prev.namaToko||''; S.s3=!!prev.s3;
+      try{ localStorage.removeItem('rs_prev_sess'); }catch(e){}
+      saveSess(); afterLogin();
+      toast('Mode admin mati, balik ke sesi '+(S.role==='toko'?'toko '+S.kode:S.role));
+      return;
+    }
+    toast('Sudah mode admin');
+    return;
+  }
+  if(document.getElementById('admOv')) return;
+  var h='<div class="modal-ov" id="admOv"><div class="modal">'
+    +'<h2>\uD83D\uDD10 Login Admin</h2>'
+    +'<div class="legend">Masukkan kode admin untuk masuk mode admin.</div>'
+    +'<label>Kode Admin</label><input type="password" id="admIn" placeholder="kode admin" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase;">'
+    +'<div class="row" style="margin-top:12px;">'
+    +'<button class="btn ok" id="admOk" style="flex:1;">Masuk Admin</button>'
+    +'<button class="btn ghost" id="admCancel">Batal</button>'
+    +'</div></div></div>';
+  document.body.insertAdjacentHTML('beforeend',h);
+  var inp=document.getElementById('admIn');
+  setTimeout(function(){ inp.focus(); },100);
+  function tutup(){ var ov=document.getElementById('admOv'); if(ov) ov.remove(); }
+  function masuk(){
+    var kode=inp.value.trim().toUpperCase();
+    if(!kode){ toast('Isi kode admin dulu'); inp.focus(); return; }
+    run(['apiLogin',kode]).then(function(r){
+      if(r.role!=='admin'){ toast('\u274c Kode admin salah'); return; }
+      try{ localStorage.setItem('rs_prev_sess', JSON.stringify({nik:S.nik,nama:S.nama,role:S.role,kode:S.kode,namaToko:S.namaToko,s3:!!S.s3})); }catch(e){}
+      S.nik=r.nik; S.nama=r.nama; S.role=r.role; S.kode=r.kode||''; S.namaToko=r.namaToko||''; S.s3=!!r.s3;
+      saveSess(); tutup(); afterLogin();
+      toast('\u2705 Mode admin aktif');
+    }).catch(function(e){ toast('\u274c '+(e.message||e)); });
+  }
+  document.getElementById('admOk').addEventListener('click',masuk);
+  document.getElementById('admCancel').addEventListener('click',tutup);
+  inp.addEventListener('keydown',function(e){ if(e.key==='Enter') masuk(); });
+  document.getElementById('admOv').addEventListener('click',function(e){ if(e.target===this) tutup(); });
 }
 function navItems(){
   if(S.role==='korwil') return [['dash','📊','Dashboard'],['perf','📈','Performance'],['lapor','📄','Lap. Cabang'],['logout','🚪','Keluar']];
@@ -935,8 +981,31 @@ function init(){
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', _refreshInstallBtns);
   else _refreshInstallBtns();
   document.getElementById('navbar').addEventListener('click', function(e){
+    if(window._lpSuppress && Date.now()-window._lpSuppress<600){ window._lpSuppress=0; return; }
     var b=e.target.closest ? e.target.closest('button[data-v]') : null;
     if(b && b.dataset && b.dataset.v) navGo(b.dataset.v);
+  });
+  /* Toggle admin: tekan & tahan tombol Dashboard 3 detik.
+     Bukan admin -> popup login admin. Admin -> balik ke sesi sebelumnya. */
+  var _lpTimer=null;
+  function _lpCancel(){ if(_lpTimer){ clearTimeout(_lpTimer); _lpTimer=null; } }
+  document.getElementById('navbar').addEventListener('pointerdown', function(e){
+    var b=e.target.closest ? e.target.closest('button[data-v="dash"]') : null;
+    if(!b) return;
+    _lpCancel();
+    _lpTimer=setTimeout(function(){
+      _lpTimer=null;
+      window._lpSuppress=Date.now();
+      if(navigator.vibrate) navigator.vibrate(60);
+      toggleAdmin();
+    },3000);
+  });
+  ['pointerup','pointerleave','pointercancel'].forEach(function(ev){
+    document.getElementById('navbar').addEventListener(ev,_lpCancel);
+  });
+  document.getElementById('navbar').addEventListener('contextmenu', function(e){
+    var b=e.target.closest ? e.target.closest('button[data-v="dash"]') : null;
+    if(b) e.preventDefault();
   });
   run(['apiGetStores']).then(function(stores){
     S.stores=stores;
