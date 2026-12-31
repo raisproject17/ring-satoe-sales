@@ -4,7 +4,7 @@
  * meninggalkan row parsial). */
 import {
   TAB, S2_COLS, S2_FIELDS, S2_NIK_KASIR, S2_KASIR,
-  MKT_KASIR_NIK, MKT_KASIR_NAMA, hasS3_,
+  MKT_KASIR_NIK, MKT_KASIR_NAMA, hasS3_, APP_MODE,
 } from '../lib/config.js';
 import {
   tabOf_, getDb_, findBlockRow_, findStoreRow_, readBlockMkt_,
@@ -23,6 +23,10 @@ export async function apiSave(shift, iso, kode, nik, nama, nikKasir, actuals) {
   if (!toko) throw new Error('Kode toko tidak dikenal: ' + kode);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) throw new Error('Tanggal tidak valid');
   if (shift === 3 && !hasS3_(kode)) throw new Error('Toko ' + kode + ' tidak punya Shift 3');
+  // Cutoff Ring Satoe: web disable 1 Jan 2027 08.30 WIB; API simpan ditutup 2 Jan
+  // 00.00 WIB supaya laporan cabang pagi 1 Jan (retry bot) tetap bisa jalan.
+  if (APP_MODE !== 'atien' && Date.now() >= new Date('2027-01-02T00:00:00+07:00').getTime())
+    throw new Error('Ring Satoe sudah disable. Pakai https://zonaatien.vercel.app');
   await validateShiftSequence_(shift, iso, kode);
   nikKasir = String(nikKasir || '').trim();
 
@@ -83,9 +87,9 @@ export async function apiSave(shift, iso, kode, nik, nama, nikKasir, actuals) {
       throw new Error('GM% harus antara 10,00 - 26,00 (input: ' + gmRaw + '). Data invalid.');
     // Validasi: APC (ribuan) maks 5 digit angka bulat (12345 tampil 12.345)
     const apcNew = parseNum_(actuals['apc']);
-    if (apcNew === null || apcNew <= 0)
+    if (APP_MODE === 'atien' && (apcNew === null || apcNew <= 0))
       throw new Error('APC (RIBUAN) wajib diisi dan tidak boleh 0.');
-    if (!Number.isInteger(apcNew) || apcNew > 99999)
+    if (APP_MODE === 'atien' && (!Number.isInteger(apcNew) || apcNew > 99999))
       throw new Error('APC (RIBUAN) maksimal 5 digit angka (cth: 12345).');
     // Validasi: NETT SALES tidak boleh SAMA/KURANG dari kemarin DAN tidak boleh > 3x kemarin
     // NETT bersifat kumulatif dalam sebulan: BEDA BULAN = PROSES BEDA.
@@ -114,6 +118,7 @@ export async function apiSave(shift, iso, kode, nik, nama, nikKasir, actuals) {
       }
     }
     S2_FIELDS.forEach((f) => {
+      if (f.key === 'apc' && APP_MODE !== 'atien') return; // Ring Satoe beku, tanpa APC
       const cols = S2_COLS[f.key];
       const a = parseNum_(actuals[f.key]);
       if (a === null) sh.clearCell(srow, cols.a + 1); else sh.setValue(srow, cols.a + 1, a);
