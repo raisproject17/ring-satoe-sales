@@ -1,5 +1,5 @@
 // RING SATOE SALES - Service Worker (PWA installable)
-const CACHE = 'ring-satoe-v6-zona';
+const CACHE = 'ring-satoe-v7-sidebar-apc-tabel';
 const CORE = ['/', '/manifest.webmanifest'];
 
 self.addEventListener('install', (e) => {
