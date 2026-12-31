@@ -386,7 +386,7 @@ export async function apiTokoDash(kode, iso, mode) {
   const comps = [];
   if (s2vals) {
     S2_FIELDS.forEach((f) => {
-      if (f.key === 'nett' || f.key === 'std' || f.key === 'gm' || f.key === 'ploss' || f.key === 'pbr' || f.key === 'evoucher' || f.key === 'feebase') return;
+      if (f.key === 'nett' || f.key === 'std' || f.key === 'gm' || f.key === 'apc' || f.key === 'ploss' || f.key === 'pbr' || f.key === 'evoucher' || f.key === 'feebase') return;
       const v = s2vals[f.key] || {};
       const a = (v.ttl !== undefined && v.ttl !== null) ? v.ttl : (v.a || 0);
       comps.push({ key: f.key, label: f.label, t: v.t || 0, a });
@@ -401,6 +401,7 @@ export async function apiTokoDash(kode, iso, mode) {
     shifts: { s1: s1done, s2: s2done, s3: s3done },
     nett: { t: nettT, a: nettA, acv: nettT ? (nettA / nettT * 100) : null, gap: nettA - nettT },
     std: { t: std.t || 0, a: std.a || 0 },
+    apc: s2vals && s2vals.apc ? (s2vals.apc.a || 0) : 0,
     gm: { t: gm.t || 0, a: gm.a || 0 },
     comps,
   };
@@ -494,12 +495,12 @@ export async function apiResume(nik, iso, mode) {
       const blk = parseBlockS2_(v.slice(b.row - from, b.row - from + BLOCK_SIZE - 1));
       const isEnd = b.iso === iso;
       const d = parts_(b.iso).d;
-      let aNett = 0, aStd = 0, aTarget = 0;
+      let aNett = 0, aStd = 0, aTarget = 0, aApcSum = 0, aApcN = 0;
       blk.stores.forEach((s) => {
         const k = String(s.kode).toUpperCase();
         if (!acc[k]) acc[k] = { kode: s.kode, nama: s.toko, targetBulan: 0, nettKum: 0, nettHarian: 0,
           std: 0, stdHarian: 0, gmSum: 0, gmN: 0, sueger: 0, psm: 0, pwp: 0,
-          suegerH: 0, psmH: 0, pwpH: 0, done: false };
+          suegerH: 0, psmH: 0, pwpH: 0, done: false, apcInput: 0, apcSum: 0, apcN: 0 };
         const a = acc[k];
         const nettT = (s.vals.nett || {}).t || 0;
         if (nettT > 0) a.targetBulan = nettT;
@@ -513,18 +514,22 @@ export async function apiResume(nik, iso, mode) {
           a.stdHarian = (s.vals.std || {}).a || 0;
           a.suegerH = ttlOf_(s, 'suegerr'); a.psmH = ttlOf_(s, 'psm'); a.pwpH = ttlOf_(s, 'pwp');
           a.done = s.report.toUpperCase().indexOf('DONE') >= 0 && kum > 0;
+          a.apcInput = (s.vals.apc || {}).a || 0;
         }
         a.std += (s.vals.std || {}).a || 0;
         const gm = (s.vals.gm || {}).a;
         if (gm) { a.gmSum += gm; a.gmN++; }
         a.sueger += ttlOf_(s, 'suegerr'); a.psm += ttlOf_(s, 'psm'); a.pwp += ttlOf_(s, 'pwp');
+        const apcIn = (s.vals.apc || {}).a;
+        if (apcIn) { a.apcSum += apcIn; a.apcN++; aApcSum += apcIn; aApcN++; }
         if (!matriks[k]) matriks[k] = { kode: s.kode, nama: s.toko, perTgl: {} };
         matriks[k].perTgl[d] = harian;
         aNett += harian; aStd += (s.vals.std || {}).a || 0; aTarget += a.targetBulan;
       });
       areaPerTgl.push({ tgl: d, iso: b.iso, targetNS: Math.round(aTarget / dim), nett: aNett,
         ach: aTarget ? (aNett / (aTarget / dim) * 100) : null, std: aStd,
-        apc: aStd ? Math.round(aNett / aStd) : 0 });
+        apc: aStd ? Math.round(aNett / aStd) : 0,
+        apcInput: aApcN ? Math.round(aApcSum / aApcN) : 0 });
     }
   }
   const apcAcuan = (await configKvGet_('APC_ACUAN')) || { area: 0, toko: {} };
@@ -535,6 +540,7 @@ export async function apiResume(nik, iso, mode) {
     return { kode: a.kode, nama: a.nama, targetNS, nett,
       ach: targetNS ? (nett / targetNS * 100) : null, std,
       apc: std ? Math.round(nett / std) : 0,
+      apcInput: mtd ? (a.apcN ? Math.round(a.apcSum / a.apcN) : 0) : a.apcInput,
       apcAcuan: (apcAcuan.toko || {})[String(a.kode).toUpperCase()] || apcAcuan.area || 0,
       gm: a.gmN ? (a.gmSum / a.gmN) : 0,
       sueger: mtd ? a.sueger : a.suegerH, psm: mtd ? a.psm : a.psmH, pwp: mtd ? a.pwp : a.pwpH,
@@ -546,6 +552,8 @@ export async function apiResume(nik, iso, mode) {
   kpi.ach = kpi.targetNS ? (kpi.nett / kpi.targetNS * 100) : null;
   kpi.apc = kpi.std ? Math.round(kpi.nett / kpi.std) : 0;
   kpi.apcAcuan = apcAcuan.area || 0;
+  const apcIns = stores.filter((s) => s.apcInput > 0);
+  kpi.apcInput = apcIns.length ? Math.round(apcIns.reduce((x, s) => x + s.apcInput, 0) / apcIns.length) : 0;
   kpi.gm = kpi.gmN ? (kpi.gmSum / kpi.gmN) : 0;
   delete kpi.gmSum; delete kpi.gmN;
   const res = { iso, tgl: fmtTglID_(iso), mode: mtd ? 'mtd' : 'harian', dim,
