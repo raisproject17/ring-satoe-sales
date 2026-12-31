@@ -12,6 +12,24 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>RING SATOE SALES</title>
+<script>
+/* Branding per hostname: zonaatien = Zona Atien, selain itu Ring Satoe. */
+window.APP_ATIEN = /zonaatien/i.test(location.hostname);
+if (window.APP_ATIEN) {
+  document.title = 'Zona Atien 2027 Laporan Sales';
+  document.querySelector('link[rel="manifest"]').href = '/zona/manifest.webmanifest';
+  document.querySelector('link[sizes="32x32"]').href = '/zona/favicon-32x32.png';
+  document.querySelector('link[sizes="16x16"]').href = '/zona/favicon-16x16.png';
+  document.querySelector('link[rel="apple-touch-icon"]').href = '/zona/apple-touch-icon.png';
+  document.querySelector('meta[name="theme-color"]').content = '#0a1f44';
+  document.addEventListener('DOMContentLoaded', function () {
+    var img = document.querySelector('.brand-logo');
+    if (img) { img.src = '/zona/logo.png'; img.alt = 'Zona Atien 2027 Laporan Sales'; img.style.width = '220px'; img.style.height = 'auto'; img.style.borderRadius = '16px'; img.style.background = '#fff'; }
+    var h1 = document.querySelector('.brand h1'); if (h1) h1.textContent = 'ZONA ATIEN 2027';
+    var sub = document.querySelector('.brand .sub'); if (sub) sub.textContent = 'Laporan Sales Zona Atien · login pakai kode toko / NIK AC';
+  });
+}
+</script>
 <style>
   /* ============ TEMA ============ */
   :root{
@@ -436,6 +454,46 @@
     </div>
   </div>
 
+
+  <!-- ============ RESUME (AC/admin) ============ -->
+  <div id="scr-resume" class="hide">
+    <div class="topbar">
+      <div class="who"><b>🧾 Resume</b><span id="resSub">-</span></div>
+      <div class="who" style="text-align:right;"><b id="resWho" style="font-size:13px;">-</b><span id="resRole">-</span></div>
+    </div>
+    <div class="card">
+      <div class="grid2">
+        <div><label>📅 Tanggal</label><input type="date" id="resTgl" onchange="loadResume()"></div>
+        <div><label>Mode</label><div class="seg" id="segResMode">
+          <button data-m="harian" class="on" onclick="setResMode('harian')">Harian</button><button data-m="mtd" onclick="setResMode('mtd')">MTD</button>
+        </div></div>
+      </div>
+    </div>
+    <div id="resKpi"></div>
+    <div class="card">
+      <h2>🏪 Per Toko</h2>
+      <div style="overflow-x:auto;"><table id="resTbl">
+        <thead><tr><th>Kode</th><th>Toko</th><th>Target NS</th><th>Nett Sales</th><th>% Ach</th><th>STD</th><th>APC</th><th>Acuan APC</th><th>GM%</th><th>SUEGER</th><th>PSM</th><th>PWP</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+      <div class="grid2" style="margin-top:12px;">
+        <div><label>Acuan APC Area</label><input type="text" id="resApcArea" inputmode="numeric" placeholder="cth: 55000"></div>
+        <div><label>&nbsp;</label><button class="btn ok" onclick="saveApcAcuan()">💾 Simpan Acuan APC</button></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>📅 Rekap Area per Tanggal</h2>
+      <div style="overflow-x:auto;"><table id="resAreaTbl">
+        <thead><tr><th>Tgl</th><th>Target NS</th><th>Nett Sales</th><th>% Ach</th><th>STD</th><th>APC</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </div>
+    <div class="card">
+      <h2>🗓️ Matriks per Toko</h2>
+      <div style="overflow-x:auto;"><table id="resMatTbl"><thead></thead><tbody></tbody></table></div>
+    </div>
+  </div>
+
   <!-- ============ SETTING TARGET (admin) ============ -->
   <div id="scr-perf" class="hide">
     <div class="topbar">
@@ -666,6 +724,8 @@ var API_MAP = {
   'apiApprovalList': ['/api/admin',     'approval_list', ['nik']],
   'apiApprovalAdd':  ['/api/admin',     'approval_add',  ['nik','kode','iso','shift','alasan']],
   'apiApprovalDel':  ['/api/admin',     'approval_del',  ['nik','id']],
+  'apiResume':       ['/api/dashboard', 'resume',        ['nik','iso','mode']],
+  'apiResumeApcSet': ['/api/dashboard', 'resume_apc_set',['nik','apc']],
 };
 function run(args){
   var fnName = args[0];
@@ -704,7 +764,7 @@ function todayISO(){
   return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
 }
 function showScreen(id){
-  ['scr-login','scr-lapor','scr-app','scr-admin','scr-target','scr-dash','scr-perf'].forEach(function(x){
+  ['scr-login','scr-lapor','scr-app','scr-admin','scr-target','scr-dash','scr-perf','scr-resume'].forEach(function(x){
     var el=document.getElementById(x);
     if(el) el.classList.toggle('hide', x!==id);
   });
@@ -777,9 +837,9 @@ function maybeNotifPopup(){
 }
 function afterLogin(){
   document.getElementById('loginNik').value='';
-  if(S.role==='korwil'){
+  if(S.role==='korwil' || S.role==='ac'){
     document.getElementById('dashWho').textContent=S.nama||'-';
-    document.getElementById('dashRole').textContent=(S.nik||'')+' · korwil';
+    document.getElementById('dashRole').textContent=(S.nik||'')+(S.role==='ac'?' · AC':' · korwil');
     renderNav('dash');
     navGo('dash');
     return;
@@ -859,8 +919,8 @@ function toggleAdmin(){
   document.getElementById('admOv').addEventListener('click',function(e){ if(e.target===this) tutup(); });
 }
 function navItems(){
-  if(S.role==='korwil') return [['dash','📊','Dashboard'],['perf','📈','Performance'],['lapor','📄','Lap. Cabang'],['logout','🚪','Keluar']];
-  if(S.role==='admin') return [['input','📝','INPUT LAPORAN'],['dash','📊','Dashboard'],['perf','📈','Performance'],['target','🎯','Target'],['setting','\u2699\ufe0f','Setting'],['lapor','📄','Lap. Cabang'],['logout','🚪','Keluar']];
+  if(S.role==='korwil' || S.role==='ac') return [['dash','📊','Dashboard'],['resume','🧾','Resume'],['perf','📈','Performance'],['lapor','📄','Lap. Cabang'],['logout','🚪','Keluar']];
+  if(S.role==='admin') return [['input','📝','INPUT LAPORAN'],['dash','📊','Dashboard'],['perf','📈','Performance'],['resume','🧾','Resume'],['target','🎯','Target'],['setting','\u2699\ufe0f','Setting'],['lapor','📄','Lap. Cabang'],['logout','🚪','Keluar']];
   return [['input','📝','INPUT LAPORAN'],['dash','📊','Dashboard'],['perf','📈','Performance'],['logout','🚪','Keluar']];
 }
 function renderNav(active){
@@ -879,6 +939,7 @@ function navGo(v, shift){
   else if(v==='perf'){ var d=document.getElementById('iktTgl'); if(!d.value) d.value=todayISO(); showScreen('scr-perf'); loadIkt(); }
   else if(v==='target'){ var d=document.getElementById('tgtTgl'); if(!d.value) d.value=todayISO(); showScreen('scr-target'); loadTarget(); }
   else if(v==='setting'){ showScreen('scr-admin'); initAdmin(); }
+  else if(v==='resume'){ var rd=document.getElementById('resTgl'); if(!rd.value) rd.value=todayISO(); showScreen('scr-resume'); loadResume(); }
   else if(v==='lapor'){ openLaporan(); }
 }
 /* Popup NIK pejabat sebelum input laporan. NIK di-cache per device. */
@@ -2077,7 +2138,7 @@ function applyTargetExcel(){
 
 /* ---------- laporan cabang (korwil/admin) ---------- */
 function openLaporan(){
-  if(S.role!=='korwil' && S.role!=='admin'){ toast('Khusus korwil/admin'); return; }
+  if(S.role!=='korwil' && S.role!=='admin' && S.role!=='ac'){ toast('Khusus korwil/admin'); return; }
   showScreen('scr-lapor');
   var d=document.getElementById('lapTgl');
   if(!d.value) d.value=todayISO();
@@ -2128,6 +2189,62 @@ function copyLaporan(){
     navigator.clipboard.writeText(ta.value).then(done,function(){ ta.select(); document.execCommand('copy'); done(); });
   }else{ ta.select(); document.execCommand('copy'); done(); }
 }
+
+/* ---------- RESUME (AC/admin) ---------- */
+var resMode='harian';
+function setResMode(m){
+  resMode=m;
+  document.querySelectorAll('#segResMode button').forEach(function(b){ b.classList.toggle('on', b.dataset.m===m); });
+  loadResume();
+}
+function pct1(v){ return (v==null||isNaN(v)) ? '-' : (Math.round(v*10)/10).toString().replace('.',',')+'%'; }
+function loadResume(){
+  if(S.role!=='ac' && S.role!=='admin' && S.role!=='korwil'){ toast('Khusus AC/admin'); return; }
+  var iso=document.getElementById('resTgl').value || todayISO();
+  document.getElementById('resWho').textContent=S.nama||'-';
+  document.getElementById('resRole').textContent=(S.nik||'')+(S.role==='ac'?' · AC':(S.role==='admin'?' · admin':' · korwil'));
+  run(['apiResume', S.nik, iso, resMode]).then(function(d){
+    document.getElementById('resSub').textContent=d.tgl+' · '+(d.mode==='mtd'?'MTD':'Harian');
+    var k=d.kpi;
+    document.getElementById('resKpi').innerHTML='<div class="kpi-strip" style="grid-template-columns:repeat(3,1fr);">'
+      +'<div class="kpi"><div class="k-label">Target NS</div><div class="k-val">'+ribuan(k.targetNS)+'</div></div>'
+      +'<div class="kpi"><div class="k-label">Nett Sales</div><div class="k-val">'+ribuan(k.nett)+'</div></div>'
+      +'<div class="kpi"><div class="k-label">% Achievement</div><div class="k-val">'+pct1(k.ach)+'</div></div>'
+      +'<div class="kpi"><div class="k-label">STD</div><div class="k-val">'+ribuan(k.std)+'</div></div>'
+      +'<div class="kpi"><div class="k-label">APC</div><div class="k-val">'+ribuan(k.apc)+'</div><div class="k-sub">acuan '+ribuan(k.apcAcuan)+'</div></div>'
+      +'<div class="kpi"><div class="k-label">GM%</div><div class="k-val">'+pct1(k.gm)+'</div></div></div>';
+    document.querySelector('#resTbl tbody').innerHTML=d.stores.map(function(x){
+      var apcCls=(x.apcAcuan && x.apc>=x.apcAcuan)?' style="color:var(--ok);font-weight:700;"':'';
+      return '<tr><td><b>'+esc(x.kode)+'</b></td><td>'+esc(x.nama)+'</td><td>'+ribuan(x.targetNS)+'</td><td>'+ribuan(x.nett)+'</td><td>'+pct1(x.ach)+'</td><td>'+ribuan(x.std)+'</td><td'+apcCls+'>'+ribuan(x.apc)+'</td>'
+        +'<td><input type="text" inputmode="numeric" class="resApcToko" data-kode="'+esc(x.kode)+'" value="'+(x.apcAcuan||'')+'" style="width:84px;"></td>'
+        +'<td>'+pct1(x.gm)+'</td><td>'+ribuan(x.sueger)+'</td><td>'+ribuan(x.psm)+'</td><td>'+ribuan(x.pwp)+'</td></tr>';
+    }).join('') || '<tr><td colspan="12">Belum ada data.</td></tr>';
+    document.getElementById('resApcArea').value=(d.apcAcuan && d.apcAcuan.area) || '';
+    document.querySelector('#resAreaTbl tbody').innerHTML=d.areaPerTgl.map(function(x){
+      return '<tr><td>'+x.tgl+'</td><td>'+ribuan(x.targetNS)+'</td><td>'+ribuan(x.nett)+'</td><td>'+pct1(x.ach)+'</td><td>'+ribuan(x.std)+'</td><td>'+ribuan(x.apc)+'</td></tr>';
+    }).join('') || '<tr><td colspan="6">Belum ada data.</td></tr>';
+    var dim=d.dim||31, th='<tr><th>Kode</th><th>Toko</th>';
+    for(var t=1;t<=dim;t++) th+='<th>'+t+'</th>';
+    document.querySelector('#resMatTbl thead').innerHTML=th+'</tr>';
+    document.querySelector('#resMatTbl tbody').innerHTML=d.matriks.map(function(x){
+      var r='<tr><td><b>'+esc(x.kode)+'</b></td><td>'+esc(x.nama)+'</td>';
+      for(var t=1;t<=dim;t++) r+='<td>'+(x.perTgl[t]?ribuan(x.perTgl[t]):'-')+'</td>';
+      return r+'</tr>';
+    }).join('') || '<tr><td>Belum ada data.</td></tr>';
+  }).catch(function(e){ toast('❌ '+(e.message||e)); });
+}
+function saveApcAcuan(){
+  var toko={};
+  document.querySelectorAll('.resApcToko').forEach(function(inp){
+    var v=inp.value.replace(/[^\d]/g,'');
+    if(v) toko[inp.dataset.kode]=+v;
+  });
+  var area=+(document.getElementById('resApcArea').value.replace(/[^\d]/g,'')||0);
+  run(['apiResumeApcSet', S.nik, {area:area, toko:toko}]).then(function(){
+    toast('✅ Acuan APC tersimpan'); loadResume();
+  }).catch(function(e){ toast('❌ '+(e.message||e)); });
+}
+
 document.addEventListener('DOMContentLoaded',init);
 </script>
 </body>
