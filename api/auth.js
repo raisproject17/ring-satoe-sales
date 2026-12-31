@@ -1,5 +1,5 @@
 /* Auth — port apiLogin dari 10_api.gs */
-import { NIK_KORWIL_ } from '../lib/config.js';
+import { NIK_KORWIL_, APP_MODE, APP_NAME, AC_NAMA, AM_NAMA, NIK_AC_ } from '../lib/config.js';
 import { hasS3_ } from '../lib/config.js';
 import { apiFindToko } from '../lib/utils.js';
 
@@ -9,6 +9,9 @@ export async function apiLogin(id) {
   id = String(id || '').trim();
   if (!id) throw new Error('Isi kode toko dulu');
   const up = id.toUpperCase();
+  if (APP_MODE === 'atien' && id === String(NIK_AC_)) {
+    return { ok: true, role: 'ac', nik: id, nama: AC_NAMA };
+  }
   if (id === NIK_KORWIL_) return { ok: true, role: 'korwil', nik: id, nama: 'Abud Ubaidillah' };
   if (up === 'ADMINR') {
     const t = await apiFindToko('2GAH');
@@ -24,6 +27,7 @@ export default async function handler(req, res) {
   const { action, id } = req.body || {};
   try {
     if (action === 'login') return res.status(200).json(await apiLogin(id));
+    if (action === 'appinfo') return res.status(200).json({ ok: true, mode: APP_MODE, name: APP_NAME, ac: AC_NAMA, am: AM_NAMA });
     return res.status(400).json({ error: 'Unknown action: ' + action });
   } catch (e) {
     return res.status(500).json({ error: e.message || String(e) });
