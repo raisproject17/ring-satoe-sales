@@ -477,9 +477,6 @@ export async function apiResume(nik, iso, mode) {
   requireResumeNik_(nik);
   if (!iso) iso = todayID_();
   const mtd = String(mode || '').toLowerCase() === 'mtd';
-  const ck = 'resume_' + iso + (mtd ? '_mtd' : '');
-  const hit = cache.get(ck);
-  if (hit) return JSON.parse(hit);
   const p = parts_(iso);
   const dim = new Date(p.y, p.m, 0).getDate();
   const blocks = (await getAllBlocks_(TAB.S2))
@@ -553,7 +550,6 @@ export async function apiResume(nik, iso, mode) {
   delete kpi.gmSum; delete kpi.gmN;
   const res = { iso, tgl: fmtTglID_(iso), mode: mtd ? 'mtd' : 'harian', dim,
     kpi, stores, areaPerTgl, matriks: Object.values(matriks), apcAcuan };
-  cache.put(ck, JSON.stringify(res), 120);
   return res;
 }
 function ttlOf_(s, key) {
