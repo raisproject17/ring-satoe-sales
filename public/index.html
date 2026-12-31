@@ -287,6 +287,29 @@ if (window.APP_ATIEN) {
     #sideToggle{display:flex; position:fixed; top:12px; left:12px; z-index:90;}
     body:not(.admin-mode) #sideToggle{display:none;}
   }
+  /* ============ RESUME EXCEL ============ */
+  .res-title{background:#17365d;color:#fff;padding:14px 16px;border-radius:10px 10px 0 0;font-weight:800;font-size:18px;}
+  .res-sub{background:#244061;color:#dbe7f5;padding:8px 16px;font-style:italic;font-size:13px;border-radius:0 0 10px 10px;margin-bottom:12px;}
+  .res-pilih{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-bottom:12px;}
+  .res-pilih label{margin:0 0 4px;font-weight:800;color:var(--txt);}
+  .res-pilih input[type=date]{background:#fff2cc;color:#111;border:1px solid #bf9000;font-weight:700;width:auto;}
+  .res-kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:0;margin-bottom:14px;border:1px solid #7f9db9;}
+  .res-kpi{background:#eaf1f8;color:#17365d;text-align:center;padding:10px 6px;border-right:1px solid #b8cce0;}
+  .res-kpi:last-child{border-right:none;}
+  .res-kpi span{display:block;font-size:11px;font-weight:700;letter-spacing:.03em;}
+  .res-kpi b{display:block;font-size:20px;margin-top:6px;color:#1f4e79;}
+  .res-kpi.k-ach{background:#fff2cc;} .res-kpi.k-ach b{color:#c55a11;}
+  .res-kpi.k-gm{background:#fff2cc;} .res-kpi.k-gm b{color:#c55a11;}
+  @media(max-width:768px){.res-kpis{grid-template-columns:repeat(2,1fr);} .res-kpi{border-bottom:1px solid #b8cce0;} .res-kpi b{font-size:17px;}}
+  .res-perf-head{background:#0e6b62;color:#fff;font-weight:800;padding:10px 14px;border-radius:10px 10px 0 0;}
+  table.res-tbl{width:100%;border-collapse:collapse;font-size:13px;background:#fff;color:#222;}
+  table.res-tbl th{background:#2f3b4c;color:#fff;padding:9px 7px;text-align:center;white-space:nowrap;}
+  table.res-tbl td{padding:8px 7px;border-bottom:1px solid #d9dee6;text-align:right;white-space:nowrap;}
+  table.res-tbl td.l{text-align:left;} table.res-tbl td.c{text-align:center;}
+  table.res-tbl tr:nth-child(even) td{background:#f4f7fa;}
+  .ach-hijau{background:#c6efce!important;color:#006100;font-weight:800;}
+  .ach-kuning{background:#ffeb9c!important;color:#9c5700;font-weight:800;}
+  .ach-merah{background:#ffc7ce!important;color:#9c0006;font-weight:800;}
   /* ============ TABEL PENUH ============ */
   .tblwrap{overflow-x:auto; -webkit-overflow-scrolling:touch;}
   table.tbl{width:100%; border-collapse:collapse; font-size:13px;}
@@ -486,25 +509,23 @@ if (window.APP_ATIEN) {
 
   <!-- ============ RESUME (AC/admin) ============ -->
   <div id="scr-resume" class="hide">
-    <div class="topbar">
-      <div class="who"><b>🧾 Resume</b><span id="resSub">-</span></div>
-      <div class="who" style="text-align:right;"><b id="resWho" style="font-size:13px;">-</b><span id="resRole">-</span></div>
-    </div>
-    <div class="card">
-      <div class="grid2">
-        <div><label>📅 Tanggal</label><input type="date" id="resTgl" onchange="loadResume()"></div>
-        <div><label>Mode</label><div class="seg" id="segResMode">
-          <button data-m="harian" class="on" onclick="setResMode('harian')">Harian</button><button data-m="mtd" onclick="setResMode('mtd')">MTD</button>
-        </div></div>
+    <div class="res-title">DASHBOARD MONITORING HARIAN — AREA ATIEN</div>
+    <div class="res-sub" id="resSub">-</div>
+    <div class="res-pilih">
+      <div><label>PILIH TANGGAL:</label><input type="date" id="resTgl" onchange="loadResume()"></div>
+      <div class="seg" id="segResMode" style="min-width:180px;">
+        <button data-m="harian" class="on" onclick="setResMode('harian')">Harian</button><button data-m="mtd" onclick="setResMode('mtd')">MTD</button>
       </div>
     </div>
     <div id="resKpi"></div>
+    <div class="res-perf-head" id="resPerfHead">PERFORMA 18 TOKO PADA TANGGAL TERPILIH</div>
+    <div class="tblwrap" style="margin-bottom:14px;"><table class="res-tbl" id="resTbl">
+      <thead><tr><th>KODE</th><th>NAMA TOKO</th><th>TARGET NS</th><th>NETT SALES</th><th>% ACH</th><th>STD</th><th>APC</th><th>GM %</th><th>SUEGER</th><th>PSM</th><th>PWP</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
     <div class="card">
-      <h2>🏪 Per Toko</h2>
-      <div style="overflow-x:auto;"><table class="tbl" id="resTbl">
-        <thead><tr><th>Kode</th><th>Toko</th><th>Target NS</th><th>Nett Sales</th><th>% Ach</th><th>STD</th><th>APC</th><th>GM%</th><th>SUEGER</th><th>PSM</th><th>PWP</th></tr></thead>
-        <tbody></tbody>
-      </table></div>
+      <h2 style="text-align:center;">Tren Target vs Nett Sales Harian Area (Tanggal 1–31)</h2>
+      <div id="resTren"></div>
     </div>
     <div class="card">
       <h2>📅 Rekap Area per Tanggal</h2>
@@ -2226,37 +2247,62 @@ function setResMode(m){
   loadResume();
 }
 function pct1(v){ return (v==null||isNaN(v)) ? '-' : (Math.round(v*10)/10).toString().replace('.',',')+'%'; }
+var ATIEN_URUT=['2GY9','T491','2G07','2G12','2G20','2G97','2GAH','2GCA','2GT7','2GU7','T016','T043','T045','T492','T938','TB43','KG31','2GAE'];
+function koma(n){ if(n==null||isNaN(n)) return '-'; return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,','); }
+function achCls(ach,tf){ if(ach==null) return ''; if(ach>=tf) return 'ach-hijau'; if(ach>=tf*0.9) return 'ach-kuning'; return 'ach-merah'; }
 function loadResume(){
   if(S.role!=='ac' && S.role!=='admin' && S.role!=='korwil'){ toast('Khusus AC/admin'); return; }
   var iso=document.getElementById('resTgl').value || todayISO();
-  document.getElementById('resWho').textContent=S.nama||'-';
-  document.getElementById('resRole').textContent=(S.nik||'')+(S.role==='ac'?' · AC':(S.role==='admin'?' · admin':' · korwil'));
   run(['apiResume', S.nik, iso, resMode]).then(function(d){
-    document.getElementById('resSub').textContent=d.tgl+' · '+(d.mode==='mtd'?'MTD':'Harian');
+    var tglNum=+iso.slice(8,10), dim=d.dim||31;
+    var tf=d.mode==='mtd' ? (tglNum/dim*100) : 100;
+    document.getElementById('resSub').textContent=d.tgl+' · '+(d.mode==='mtd'?'MTD':'Harian')+' · Time Factor '+pct1(tf)+' · AC Prehatin · AM TTA';
     var k=d.kpi;
-    document.getElementById('resKpi').innerHTML='<div class="card"><h2>📊 Ringkasan Area</h2>'
-      +'<div class="tblwrap"><table class="tbl"><thead><tr><th>Indikator</th><th>Nilai</th></tr></thead><tbody>'
-      +'<tr><td class="l"><b>Target NS</b></td><td>'+ribuan(k.targetNS)+'</td></tr>'
-      +'<tr><td class="l"><b>Nett Sales</b></td><td><b>'+ribuan(k.nett)+'</b></td></tr>'
-      +'<tr><td class="l"><b>% Achievement</b></td><td><b>'+pct1(k.ach)+'</b></td></tr>'
-      +'<tr><td class="l"><b>STD</b></td><td>'+ribuan(k.std)+'</td></tr>'
-      +'<tr><td class="l"><b>APC</b></td><td><b>'+(k.apcInput?ribuan(k.apcInput):'-')+'</b></td></tr>'
-      +'<tr><td class="l"><b>GM%</b></td><td>'+pct1(k.gm)+'</td></tr>'
-      +'</tbody></table></div></div>';
-    document.querySelector('#resTbl tbody').innerHTML=d.stores.map(function(x){
-      return '<tr><td><b>'+esc(x.kode)+'</b></td><td>'+esc(x.nama)+'</td><td>'+ribuan(x.targetNS)+'</td><td>'+ribuan(x.nett)+'</td><td>'+pct1(x.ach)+'</td><td>'+ribuan(x.std)+'</td><td'+apcCls+'>'+ribuan(x.apc)+'</td>'
-        +'<td><b>'+(x.apcInput?ribuan(x.apcInput):'-')+'</b></td>'
-        +'<td>'+pct1(x.gm)+'</td><td>'+ribuan(x.sueger)+'</td><td>'+ribuan(x.psm)+'</td><td>'+ribuan(x.pwp)+'</td></tr>';
+    document.getElementById('resKpi').innerHTML='<div class="res-kpis">'
+      +'<div class="res-kpi"><span>TOTAL TARGET NS</span><b>'+koma(k.targetNS)+'</b></div>'
+      +'<div class="res-kpi"><span>TOTAL NETT SALES</span><b style="color:#0e6b62;">'+koma(k.nett)+'</b></div>'
+      +'<div class="res-kpi k-ach"><span>% ACHIEVEMENT AREA</span><b>'+pct1(k.ach)+'</b></div>'
+      +'<div class="res-kpi"><span>TOTAL STD (STRUK)</span><b>'+koma(k.std)+'</b></div>'
+      +'<div class="res-kpi"><span>RATA-RATA APC</span><b style="color:#0e6b62;">'+(k.apcInput?koma(k.apcInput):'-')+'</b></div>'
+      +'<div class="res-kpi k-gm"><span>AVG GM %</span><b>'+pct1(k.gm)+'</b></div></div>';
+    var stores=d.stores.slice().sort(function(x,y){return ATIEN_URUT.indexOf(x.kode)-ATIEN_URUT.indexOf(y.kode);});
+    document.getElementById('resPerfHead').textContent='PERFORMA '+stores.length+' TOKO PADA TANGGAL TERPILIH';
+    document.querySelector('#resTbl tbody').innerHTML=stores.map(function(x){
+      return '<tr><td class="c">'+esc(x.kode)+'</td><td class="l">'+esc(x.nama)+'</td><td>'+koma(x.targetNS)+'</td><td>'+koma(x.nett)+'</td>'
+        +'<td class="c '+achCls(x.ach,tf)+'">'+pct1(x.ach)+'</td><td>'+koma(x.std)+'</td><td><b>'+(x.apcInput?koma(x.apcInput):'-')+'</b></td>'
+        +'<td>'+pct1(x.gm)+'</td><td>'+koma(x.sueger)+'</td><td>'+koma(x.psm)+'</td><td>'+koma(x.pwp)+'</td></tr>';
     }).join('') || '<tr><td colspan="11">Belum ada data.</td></tr>';
     document.querySelector('#resAreaTbl tbody').innerHTML=d.areaPerTgl.map(function(x){
-      return '<tr><td>'+x.tgl+'</td><td>'+ribuan(x.targetNS)+'</td><td>'+ribuan(x.nett)+'</td><td>'+pct1(x.ach)+'</td><td>'+ribuan(x.std)+'</td><td>'+ribuan(x.apc)+'</td><td><b>'+(x.apcInput?ribuan(x.apcInput):'-')+'</b></td></tr>';
+      return '<tr><td>'+x.tgl+'</td><td>'+koma(x.targetNS)+'</td><td>'+koma(x.nett)+'</td><td class="'+achCls(x.ach,100)+'">'+pct1(x.ach)+'</td><td>'+koma(x.std)+'</td><td><b>'+(x.apcInput?koma(x.apcInput):'-')+'</b></td></tr>';
     }).join('') || '<tr><td colspan="6">Belum ada data.</td></tr>';
-    var dim=d.dim||31, th='<tr><th>Kode</th><th>Toko</th>';
-    for(var t=1;t<=dim;t++) th+='<th>'+t+'</th>';
+    /* Grafik tren target vs nett harian area 1-31 (SVG) */
+    var W=920,H=340,pl=90,pr=130,pt=24,pb=44, iw=W-pl-pr, ih=H-pt-pb;
+    var mx=0; d.areaPerTgl.forEach(function(x){ mx=Math.max(mx,x.targetNS||0,x.nett||0); });
+    mx=mx?Math.ceil(mx*1.15/100000000)*100000000:100000000;
+    var X=function(t){return pl+(t-1)/30*iw;}, Y=function(v){return pt+ih-(v/mx)*ih;};
+    var svg='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;background:#fff;border:1px solid #d9dee6;">';
+    for(var g=0;g<=5;g++){ var gv=mx*g/5, gy=Y(gv);
+      svg+='<line x1="'+pl+'" y1="'+gy+'" x2="'+(pl+iw)+'" y2="'+gy+'" stroke="#e3e8ef"/>'
+        +'<text x="'+(pl-8)+'" y="'+(gy+4)+'" font-size="12" text-anchor="end" fill="#555">'+koma(gv)+'</text>'; }
+    for(var t=1;t<=31;t++) svg+='<text x="'+X(t)+'" y="'+(H-24)+'" font-size="11" text-anchor="middle" fill="#555">'+t+'</text>';
+    svg+='<text x="'+(pl+iw/2)+'" y="'+(H-4)+'" font-size="12" text-anchor="middle" fill="#555">Tanggal</text>';
+    svg+='<text x="18" y="'+(pt+ih/2)+'" font-size="12" fill="#555" transform="rotate(-90 18 '+(pt+ih/2)+')" text-anchor="middle">Rupiah</text>';
+    function garis(key,warna){
+      var pts=d.areaPerTgl.map(function(x){return X(x.tgl)+','+Y(x[key]||0);}).join(' ');
+      return pts?'<polyline points="'+pts+'" fill="none" stroke="'+warna+'" stroke-width="2.5"/>':'';
+    }
+    svg+=garis('targetNS','#3b82f6')+garis('nett','#dc2626');
+    svg+='<line x1="'+(pl+iw+14)+'" y1="'+(pt+8)+'" x2="'+(pl+iw+44)+'" y2="'+(pt+8)+'" stroke="#3b82f6" stroke-width="3"/><text x="'+(pl+iw+50)+'" y="'+(pt+12)+'" font-size="12" fill="#333">TARGET NS</text>';
+    svg+='<line x1="'+(pl+iw+14)+'" y1="'+(pt+32)+'" x2="'+(pl+iw+44)+'" y2="'+(pt+32)+'" stroke="#dc2626" stroke-width="3"/><text x="'+(pl+iw+50)+'" y="'+(pt+36)+'" font-size="12" fill="#333">NETT SALES</text>';
+    svg+='</svg>';
+    document.getElementById('resTren').innerHTML=svg;
+    var th='<tr><th>Kode</th><th>Toko</th>';
+    for(var t2=1;t2<=dim;t2++) th+='<th>'+t2+'</th>';
     document.querySelector('#resMatTbl thead').innerHTML=th+'</tr>';
-    document.querySelector('#resMatTbl tbody').innerHTML=d.matriks.map(function(x){
+    var mat=d.matriks.slice().sort(function(x,y){return ATIEN_URUT.indexOf(x.kode)-ATIEN_URUT.indexOf(y.kode);});
+    document.querySelector('#resMatTbl tbody').innerHTML=mat.map(function(x){
       var r='<tr><td><b>'+esc(x.kode)+'</b></td><td>'+esc(x.nama)+'</td>';
-      for(var t=1;t<=dim;t++) r+='<td>'+(x.perTgl[t]?ribuan(x.perTgl[t]):'-')+'</td>';
+      for(var t3=1;t3<=dim;t3++) r+='<td>'+(x.perTgl[t3]?koma(x.perTgl[t3]):'-')+'</td>';
       return r+'</tr>';
     }).join('') || '<tr><td>Belum ada data.</td></tr>';
   }).catch(function(e){ toast('❌ '+(e.message||e)); });
