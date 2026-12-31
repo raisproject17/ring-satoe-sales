@@ -1,6 +1,6 @@
 /* Dashboard — port dari 10_api.gs:
  * apiStatus, apiRanking, apiRekap, apiPershift, apiTokoDash, apiTren */
-import { TAB, N_STORES, DEADLINE_LABEL, LAPOR_WINDOW_, S2_FIELDS, hasS3_, compNameOf_, BLOCK_SIZE, MKT_WIDTH, S2_WIDTH, APP_MODE, ATIEN_STORES, inModeStores_ } from '../lib/config.js';
+import { TAB, N_STORES, DEADLINE_LABEL, LAPOR_WINDOW_, S2_FIELDS, hasS3_, compNameOf_, BLOCK_SIZE, MKT_WIDTH, S2_WIDTH, APP_MODE, IS_ZONA, ZONA_NAMA, ZONA_STORES, inModeStores_ } from '../lib/config.js';
 import {
   tabOf_, findBlockRow_, getAllBlocks_, readBlockMkt_, readBlockS2_,
   parseBlockMkt_, parseBlockS2_, getDb_,
@@ -47,10 +47,10 @@ export async function apiStatus(iso) {
     } else {
       (await apiGetStores()).forEach((t) => { list.push({ kode: t.kode, toko: t.nama, done: false }); });
     }
-    if (APP_MODE === 'atien') {
+    if (IS_ZONA) {
       const byKode = {};
       list.forEach((x) => { byKode[String(x.kode).toUpperCase()] = x; });
-      list = ATIEN_STORES.map(([kode, nama]) => byKode[kode] || { kode, toko: nama, done: false });
+      list = ZONA_STORES.map(([kode, nama]) => byKode[kode] || { kode, toko: nama, done: false });
     }
     if (shift === 3) list = list.filter((x) => hasS3_(x.kode));
     const late = isToday && deadlineLate_(shift, iso);
@@ -119,7 +119,7 @@ export async function apiRanking(iso, mode) {
       }
     });
   }
-  if (APP_MODE === 'atien') ATIEN_STORES.forEach(([kode, nama]) => {
+  if (IS_ZONA) ZONA_STORES.forEach(([kode, nama]) => {
     if (!acc[kode]) acc[kode] = { kode, nama, nettT: 0, nettA: 0, stdA: null, done: false };
   });
   const list = Object.keys(acc).map((k) => {
@@ -219,7 +219,7 @@ export async function apiRekap(iso, mode) {
       byComp[ck].t = t;
     });
   }
-  if (APP_MODE === 'atien') ATIEN_STORES.forEach(([kode, nama]) => {
+  if (IS_ZONA) ZONA_STORES.forEach(([kode, nama]) => {
     if (!acc[kode]) acc[kode] = { kode, toko: nama, done: false, nettT: 0, nettA: 0, stdT: 0, stdA: 0 };
   });
   const stores = Object.keys(acc).map((k) => acc[k]);
@@ -549,7 +549,7 @@ export async function apiResume(nik, iso, mode) {
         apcInput: aApcN ? Math.round(aApcSum / aApcN) : 0 });
     }
   }
-  if (APP_MODE === 'atien') ATIEN_STORES.forEach(([kode, nama]) => {
+  if (IS_ZONA) ZONA_STORES.forEach(([kode, nama]) => {
     if (!acc[kode]) acc[kode] = { kode, nama, targetBulan: 0, nettKum: 0, nettHarian: 0, std: 0, stdHarian: 0,
       gmSum: 0, gmN: 0, sueger: 0, psm: 0, pwp: 0, suegerH: 0, psmH: 0, pwpH: 0, done: false,
       apcInput: 0, apcSum: 0, apcN: 0 };
