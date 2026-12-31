@@ -1,12 +1,12 @@
 /* Dashboard — port dari 10_api.gs:
  * apiStatus, apiRanking, apiRekap, apiPershift, apiTokoDash, apiTren */
-import { TAB, N_STORES, DEADLINE_LABEL, LAPOR_WINDOW_, S2_FIELDS, hasS3_, compNameOf_, BLOCK_SIZE, MKT_WIDTH, S2_WIDTH } from '../lib/config.js';
+import { TAB, N_STORES, DEADLINE_LABEL, LAPOR_WINDOW_, S2_FIELDS, hasS3_, compNameOf_, BLOCK_SIZE, MKT_WIDTH, S2_WIDTH, APP_MODE, ATIEN_STORES, inModeStores_ } from '../lib/config.js';
 import {
   tabOf_, findBlockRow_, getAllBlocks_, readBlockMkt_, readBlockS2_,
   parseBlockMkt_, parseBlockS2_, getDb_,
   parts_, fmtTglID_, todayID_,
   fmtPct_, deadlineLate_, NAMA_BULAN_ABBR_,
-  apiGetStores, requireResumeNik_, configKvGet_, configKvSet_, parseNum_,
+  apiGetStores, requireResumeNik_, parseNum_,
 } from '../lib/utils.js';
 import * as cache from '../lib/cache.js';
 
@@ -47,6 +47,11 @@ export async function apiStatus(iso) {
     } else {
       (await apiGetStores()).forEach((t) => { list.push({ kode: t.kode, toko: t.nama, done: false }); });
     }
+    if (APP_MODE === 'atien') {
+      const byKode = {};
+      list.forEach((x) => { byKode[String(x.kode).toUpperCase()] = x; });
+      list = ATIEN_STORES.map(([kode, nama]) => byKode[kode] || { kode, toko: nama, done: false });
+    }
     if (shift === 3) list = list.filter((x) => hasS3_(x.kode));
     const late = isToday && deadlineLate_(shift, iso);
     shifts[shift] = { list, deadline: DEADLINE_LABEL[shift], late };
@@ -80,6 +85,7 @@ export async function apiRanking(iso, mode) {
       const blk = await readS2Once_(s2map, rows[ri].row);
       let found = false;
       blk.stores.forEach((s) => {
+        if (!inModeStores_(s.kode)) return;
         const k = String(s.kode).toUpperCase();
         if (!(k in flatT)) {
           const t = (s.vals.nett || {}).t || 0;
@@ -96,6 +102,7 @@ export async function apiRanking(iso, mode) {
     const blk = await readS2Once_(s2map, b.row);
     const isEnd = (b.iso === isoEnd);
     blk.stores.forEach((s) => {
+      if (!inModeStores_(s.kode)) return;
       const k = String(s.kode).toUpperCase();
       if (!acc[k]) acc[k] = { kode: s.kode, nama: s.toko, nettT: 0, nettA: 0, stdA: null, done: false };
       const n = s.vals.nett || {};
@@ -112,6 +119,9 @@ export async function apiRanking(iso, mode) {
       }
     });
   }
+  if (APP_MODE === 'atien') ATIEN_STORES.forEach(([kode, nama]) => {
+    if (!acc[kode]) acc[kode] = { kode, nama, nettT: 0, nettA: 0, stdA: null, done: false };
+  });
   const list = Object.keys(acc).map((k) => {
     const r = acc[k];
     const acv = r.nettT ? (r.nettA / r.nettT * 100) : null;
@@ -162,6 +172,7 @@ export async function apiRekap(iso, mode) {
     for (let ri = rows.length - 1; ri >= 0; ri--) {
       const blk = await readS2Once_(s2map, rows[ri].row);
       blk.stores.forEach((s) => {
+        if (!inModeStores_(s.kode)) return;
         const k = String(s.kode).toUpperCase();
         if (!(k in flatT)) {
           const o = { nett: (s.vals.nett || {}).t || 0, std: (s.vals.std || {}).t || 0 };
@@ -178,6 +189,7 @@ export async function apiRekap(iso, mode) {
     const blk = await readS2Once_(s2map, b.row);
     const isEnd = (b.iso === isoEnd);
     blk.stores.forEach((s) => {
+      if (!inModeStores_(s.kode)) return;
       const k = String(s.kode).toUpperCase();
       if (!acc[k]) acc[k] = { kode: s.kode, toko: s.toko, done: false, nettT: 0, nettA: 0, stdT: 0, stdA: 0 };
       const n = s.vals.nett || {}, std = s.vals.std || {};
@@ -207,6 +219,9 @@ export async function apiRekap(iso, mode) {
       byComp[ck].t = t;
     });
   }
+  if (APP_MODE === 'atien') ATIEN_STORES.forEach(([kode, nama]) => {
+    if (!acc[kode]) acc[kode] = { kode, toko: nama, done: false, nettT: 0, nettA: 0, stdT: 0, stdA: 0 };
+  });
   const stores = Object.keys(acc).map((k) => acc[k]);
   const total = { nettT: 0, nettA: 0, stdT: 0, stdA: 0, nDone: 0, nStores: stores.length };
   stores.forEach((s) => {
@@ -267,6 +282,7 @@ export async function apiPershift(iso) {
     PERSHIFT_KEYS.forEach((k) => { total[k] = 0; });
     let nDone = 0;
     for (const s of blk.stores) {
+      if (!inModeStores_(s.kode)) continue;
       if (shift === 3 && !hasS3_(s.kode)) continue;
       const done = String(s.report || '').toUpperCase().indexOf('DONE') >= 0;
       if (done) nDone++;
@@ -497,6 +513,7 @@ export async function apiResume(nik, iso, mode) {
       const d = parts_(b.iso).d;
       let aNett = 0, aStd = 0, aTarget = 0, aApcSum = 0, aApcN = 0;
       blk.stores.forEach((s) => {
+        if (!inModeStores_(s.kode)) return;
         const k = String(s.kode).toUpperCase();
         if (!acc[k]) acc[k] = { kode: s.kode, nama: s.toko, targetBulan: 0, nettKum: 0, nettHarian: 0,
           std: 0, stdHarian: 0, gmSum: 0, gmN: 0, sueger: 0, psm: 0, pwp: 0,
@@ -532,7 +549,12 @@ export async function apiResume(nik, iso, mode) {
         apcInput: aApcN ? Math.round(aApcSum / aApcN) : 0 });
     }
   }
-  const apcAcuan = (await configKvGet_('APC_ACUAN')) || { area: 0, toko: {} };
+  if (APP_MODE === 'atien') ATIEN_STORES.forEach(([kode, nama]) => {
+    if (!acc[kode]) acc[kode] = { kode, nama, targetBulan: 0, nettKum: 0, nettHarian: 0, std: 0, stdHarian: 0,
+      gmSum: 0, gmN: 0, sueger: 0, psm: 0, pwp: 0, suegerH: 0, psmH: 0, pwpH: 0, done: false,
+      apcInput: 0, apcSum: 0, apcN: 0 };
+    if (!matriks[kode]) matriks[kode] = { kode, nama, perTgl: {} };
+  });
   const stores = Object.values(acc).map((a) => {
     const targetNS = mtd ? a.targetBulan : Math.round(a.targetBulan / dim);
     const nett = mtd ? a.nettKum : a.nettHarian;
@@ -541,7 +563,6 @@ export async function apiResume(nik, iso, mode) {
       ach: targetNS ? (nett / targetNS * 100) : null, std,
       apc: std ? Math.round(nett / std) : 0,
       apcInput: mtd ? (a.apcN ? Math.round(a.apcSum / a.apcN) : 0) : a.apcInput,
-      apcAcuan: (apcAcuan.toko || {})[String(a.kode).toUpperCase()] || apcAcuan.area || 0,
       gm: a.gmN ? (a.gmSum / a.gmN) : 0,
       sueger: mtd ? a.sueger : a.suegerH, psm: mtd ? a.psm : a.psmH, pwp: mtd ? a.pwp : a.pwpH,
       done: a.done };
@@ -551,13 +572,12 @@ export async function apiResume(nik, iso, mode) {
     if (s.gm) { kpi.gmSum += s.gm; kpi.gmN++; } });
   kpi.ach = kpi.targetNS ? (kpi.nett / kpi.targetNS * 100) : null;
   kpi.apc = kpi.std ? Math.round(kpi.nett / kpi.std) : 0;
-  kpi.apcAcuan = apcAcuan.area || 0;
   const apcIns = stores.filter((s) => s.apcInput > 0);
   kpi.apcInput = apcIns.length ? Math.round(apcIns.reduce((x, s) => x + s.apcInput, 0) / apcIns.length) : 0;
   kpi.gm = kpi.gmN ? (kpi.gmSum / kpi.gmN) : 0;
   delete kpi.gmSum; delete kpi.gmN;
   const res = { iso, tgl: fmtTglID_(iso), mode: mtd ? 'mtd' : 'harian', dim,
-    kpi, stores, areaPerTgl, matriks: Object.values(matriks), apcAcuan };
+    kpi, stores, areaPerTgl, matriks: Object.values(matriks) };
   return res;
 }
 function ttlOf_(s, key) {
@@ -565,22 +585,9 @@ function ttlOf_(s, key) {
   return (v.ttl !== undefined && v.ttl !== null) ? v.ttl : (v.a || 0);
 }
 
-/** Simpan acuan APC (area + per toko), AC/admin. */
-export async function apiResumeApcSet(nik, apc) {
-  requireResumeNik_(nik);
-  apc = apc || {};
-  const out = { area: Math.max(0, Math.round(parseNum_(apc.area) || 0)), toko: {} };
-  Object.keys(apc.toko || {}).forEach((k) => {
-    const v = Math.max(0, Math.round(parseNum_(apc.toko[k]) || 0));
-    if (v > 0) out.toko[String(k).toUpperCase()] = v;
-  });
-  await configKvSet_('APC_ACUAN', out);
-  return { ok: true, apcAcuan: out };
-}
-
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
-  const { action, iso, mode, kode, n, nik, apc } = req.body || {};
+  const { action, iso, mode, kode, n, nik } = req.body || {};
   try {
     switch (action) {
       case 'status':   return res.status(200).json(await apiStatus(iso));
@@ -590,7 +597,6 @@ export default async function handler(req, res) {
       case 'tokodash':  return res.status(200).json(await apiTokoDash(kode, iso, mode));
       case 'tren':      return res.status(200).json(await apiTren(kode, n));
       case 'resume':    return res.status(200).json(await apiResume(nik, iso, mode));
-      case 'resume_apc_set': return res.status(200).json(await apiResumeApcSet(nik, apc));
       default:          return res.status(400).json({ error: 'Unknown action: ' + action });
     }
   } catch (e) {
