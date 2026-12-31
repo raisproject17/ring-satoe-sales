@@ -60,16 +60,18 @@
       "source": "/zona/(.*)"
     }
   ],
-  "rewrites": [
-    {
-      "source": "/",
-      "has": [
-        {
-          "type": "host",
-          "value": "ringsatoe.vercel.app"
-        }
-      ],
-      "destination": "/ring.html"
-    }
-  ]
+  "rewrites": {
+    "beforeFiles": [
+      {
+        "source": "/",
+        "has": [
+          {
+            "type": "host",
+            "value": "ringsatoe.vercel.app"
+          }
+        ],
+        "destination": "/ring.html"
+      }
+    ]
+  }
 }
