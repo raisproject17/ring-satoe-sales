@@ -502,18 +502,14 @@ if (window.APP_ATIEN) {
     <div class="card">
       <h2>🏪 Per Toko</h2>
       <div style="overflow-x:auto;"><table class="tbl" id="resTbl">
-        <thead><tr><th>Kode</th><th>Toko</th><th>Target NS</th><th>Nett Sales</th><th>% Ach</th><th>STD</th><th>APC Aktual</th><th>APC Input</th><th>Acuan APC</th><th>GM%</th><th>SUEGER</th><th>PSM</th><th>PWP</th></tr></thead>
+        <thead><tr><th>Kode</th><th>Toko</th><th>Target NS</th><th>Nett Sales</th><th>% Ach</th><th>STD</th><th>APC</th><th>GM%</th><th>SUEGER</th><th>PSM</th><th>PWP</th></tr></thead>
         <tbody></tbody>
       </table></div>
-      <div class="grid2" style="margin-top:12px;">
-        <div><label>Acuan APC Area</label><input type="text" id="resApcArea" inputmode="numeric" placeholder="cth: 55000"></div>
-        <div><label>&nbsp;</label><button class="btn ok" onclick="saveApcAcuan()">💾 Simpan Acuan APC</button></div>
-      </div>
     </div>
     <div class="card">
       <h2>📅 Rekap Area per Tanggal</h2>
       <div style="overflow-x:auto;"><table class="tbl" id="resAreaTbl">
-        <thead><tr><th>Tgl</th><th>Target NS</th><th>Nett Sales</th><th>% Ach</th><th>STD</th><th>APC Aktual</th><th>APC Input</th></tr></thead>
+        <thead><tr><th>Tgl</th><th>Target NS</th><th>Nett Sales</th><th>% Ach</th><th>STD</th><th>APC</th></tr></thead>
         <tbody></tbody>
       </table></div>
     </div>
@@ -754,7 +750,6 @@ var API_MAP = {
   'apiApprovalAdd':  ['/api/admin',     'approval_add',  ['nik','kode','iso','shift','alasan']],
   'apiApprovalDel':  ['/api/admin',     'approval_del',  ['nik','id']],
   'apiResume':       ['/api/dashboard', 'resume',        ['nik','iso','mode']],
-  'apiResumeApcSet': ['/api/dashboard', 'resume_apc_set',['nik','apc']],
 };
 function run(args){
   var fnName = args[0];
@@ -1596,7 +1591,7 @@ function loadTokoDash(){
       +'<tr><td class="l"><b>NETT SALES</b></td><td>'+ribuan(n.t)+'</td><td><b>'+ribuan(n.a)+'</b></td><td><b>'+(n.acv===null?'-':n.acv.toFixed(1)+'%')+'</b></td><td>'+(n.gap>=0?'+':'')+ribuan(n.gap)+'</td></tr>'
       +'<tr><td class="l"><b>STD</b></td><td>'+ribuan(d.std.t)+'</td><td><b>'+ribuan(d.std.a)+'</b></td><td>'+(d.std.t?(d.std.a/d.std.t*100).toFixed(1)+'%':'-')+'</td><td>'+ribuan(d.std.a-d.std.t)+'</td></tr>'
       +'<tr><td class="l"><b>GM%</b></td><td>-</td><td><b>'+(d.gm&&d.gm.a!=null?Number(d.gm.a).toFixed(1)+'%':'-')+'</b></td><td>-</td><td>-</td></tr>'
-      +'<tr><td class="l"><b>APC Input</b></td><td>-</td><td><b>'+(d.apc?ribuan(d.apc):'-')+'</b></td><td>-</td><td>-</td></tr>'
+      +'<tr><td class="l"><b>APC</b></td><td>-</td><td><b>'+(d.apc?ribuan(d.apc):'-')+'</b></td><td>-</td><td>-</td></tr>'
       +'</tbody></table></div>';
   }).catch(function(e){
     body.innerHTML='<div class="legend">Gagal: '+esc(e.message||e)+'</div>';
@@ -2245,22 +2240,17 @@ function loadResume(){
       +'<tr><td class="l"><b>Nett Sales</b></td><td><b>'+ribuan(k.nett)+'</b></td></tr>'
       +'<tr><td class="l"><b>% Achievement</b></td><td><b>'+pct1(k.ach)+'</b></td></tr>'
       +'<tr><td class="l"><b>STD</b></td><td>'+ribuan(k.std)+'</td></tr>'
-      +'<tr><td class="l"><b>APC Aktual</b></td><td><b>'+ribuan(k.apc)+'</b></td></tr>'
-      +'<tr><td class="l"><b>APC Input</b></td><td><b>'+(k.apcInput?ribuan(k.apcInput):'-')+'</b></td></tr>'
-      +'<tr><td class="l"><b>Acuan APC</b></td><td>'+ribuan(k.apcAcuan)+'</td></tr>'
+      +'<tr><td class="l"><b>APC</b></td><td><b>'+(k.apcInput?ribuan(k.apcInput):'-')+'</b></td></tr>'
       +'<tr><td class="l"><b>GM%</b></td><td>'+pct1(k.gm)+'</td></tr>'
       +'</tbody></table></div></div>';
     document.querySelector('#resTbl tbody').innerHTML=d.stores.map(function(x){
-      var apcCls=(x.apcAcuan && x.apc>=x.apcAcuan)?' style="color:var(--ok);font-weight:700;"':'';
       return '<tr><td><b>'+esc(x.kode)+'</b></td><td>'+esc(x.nama)+'</td><td>'+ribuan(x.targetNS)+'</td><td>'+ribuan(x.nett)+'</td><td>'+pct1(x.ach)+'</td><td>'+ribuan(x.std)+'</td><td'+apcCls+'>'+ribuan(x.apc)+'</td>'
         +'<td><b>'+(x.apcInput?ribuan(x.apcInput):'-')+'</b></td>'
-        +'<td><input type="text" inputmode="numeric" class="resApcToko" data-kode="'+esc(x.kode)+'" value="'+(x.apcAcuan?ribuan(x.apcAcuan):'')+'" style="width:84px;"></td>'
         +'<td>'+pct1(x.gm)+'</td><td>'+ribuan(x.sueger)+'</td><td>'+ribuan(x.psm)+'</td><td>'+ribuan(x.pwp)+'</td></tr>';
-    }).join('') || '<tr><td colspan="13">Belum ada data.</td></tr>';
-    document.getElementById('resApcArea').value=(d.apcAcuan && d.apcAcuan.area) ? ribuan(d.apcAcuan.area) : '';
+    }).join('') || '<tr><td colspan="11">Belum ada data.</td></tr>';
     document.querySelector('#resAreaTbl tbody').innerHTML=d.areaPerTgl.map(function(x){
       return '<tr><td>'+x.tgl+'</td><td>'+ribuan(x.targetNS)+'</td><td>'+ribuan(x.nett)+'</td><td>'+pct1(x.ach)+'</td><td>'+ribuan(x.std)+'</td><td>'+ribuan(x.apc)+'</td><td><b>'+(x.apcInput?ribuan(x.apcInput):'-')+'</b></td></tr>';
-    }).join('') || '<tr><td colspan="7">Belum ada data.</td></tr>';
+    }).join('') || '<tr><td colspan="6">Belum ada data.</td></tr>';
     var dim=d.dim||31, th='<tr><th>Kode</th><th>Toko</th>';
     for(var t=1;t<=dim;t++) th+='<th>'+t+'</th>';
     document.querySelector('#resMatTbl thead').innerHTML=th+'</tr>';
@@ -2269,17 +2259,6 @@ function loadResume(){
       for(var t=1;t<=dim;t++) r+='<td>'+(x.perTgl[t]?ribuan(x.perTgl[t]):'-')+'</td>';
       return r+'</tr>';
     }).join('') || '<tr><td>Belum ada data.</td></tr>';
-  }).catch(function(e){ toast('❌ '+(e.message||e)); });
-}
-function saveApcAcuan(){
-  var toko={};
-  document.querySelectorAll('.resApcToko').forEach(function(inp){
-    var v=inp.value.replace(/[^\d]/g,'');
-    if(v) toko[inp.dataset.kode]=+v;
-  });
-  var area=+(document.getElementById('resApcArea').value.replace(/[^\d]/g,'')||0);
-  run(['apiResumeApcSet', S.nik, {area:area, toko:toko}]).then(function(){
-    toast('✅ Acuan APC tersimpan'); loadResume();
   }).catch(function(e){ toast('❌ '+(e.message||e)); });
 }
 
