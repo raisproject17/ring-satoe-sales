@@ -272,7 +272,8 @@ if (window.APP_ATIEN) {
     .toast{bottom:32px;}
   }
   /* Zona Atien: identitas logo navy/oranye/biru, flat, tanpa glass/gradient/glow */
-  body.atien{background:#e9eef5;}
+  body.atien{background:#e9eef5;overflow-x:clip;}
+  html:has(body.atien){overflow-x:clip;}
   body.atien .card{background:#fff;border:1px solid #c9d4e2;border-radius:6px;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;}
   body.atien .btn{background:#0a2a5e;color:#fff;border-radius:6px;}
   body.atien .btn.ok{background:#e86a00;color:#fff;}
@@ -284,6 +285,12 @@ if (window.APP_ATIEN) {
   body.atien .seg button.on{background:#0a2a5e;color:#fff;}
   body.atien input,body.atien select{border-radius:6px;background:#fff;}
   body.atien .res-title,body.atien .res-sub,body.atien .res-perf-head{border-radius:0;}
+  /* Mobile: tabel lebar scroll di dalam card, halaman tidak melebar. */
+  body.atien .tablewrap,body.atien .tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;width:100%;max-width:100%;min-width:0;}
+  body.atien .card,body.atien .wrap{min-width:0;max-width:100%;}
+  body.atien .wrap{box-sizing:border-box;}
+  body.atien .ikttable{min-width:520px;}
+  body.atien #resTren svg{max-width:100%;height:auto;}
   /* ============ SIDEBAR ADMIN ============ */
   #sideToggle{display:none;}
   body.admin-mode #navbar{position:fixed; top:0; bottom:0; left:0; right:auto; width:224px;
