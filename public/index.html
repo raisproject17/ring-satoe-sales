@@ -15,6 +15,8 @@
 <script>
 /* Branding per hostname: zonaatien = Zona Atien, selain itu Ring Satoe. */
 window.APP_ATIEN = /zonaatien/i.test(location.hostname);
+/* Ring Satoe beku: hostname lama selalu halaman lama (ring.html) + cutoff 1 Jan. */
+if (/ringsatoe/i.test(location.hostname) && location.pathname === '/') location.replace('/ring.html' + location.search);
 if (window.APP_ATIEN) {
   document.title = 'Zona Atien 2027 Laporan Sales';
   document.querySelector('link[rel="manifest"]').href = '/zona/manifest.webmanifest';
