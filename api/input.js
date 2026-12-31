@@ -29,7 +29,7 @@ export async function apiGetBlock(shift, iso, kode) {
     const tg = {};
     for (const st of blk.stores) {
       if (st.kode.toUpperCase() !== kode) continue;
-      S2_FIELDS.forEach((f) => { tg[f.key] = st.vals[f.key].t; });
+      S2_FIELDS.forEach((f) => { tg[f.key] = f.key === 'apc' ? null : st.vals[f.key].t; });
       if (row) mine = { report: st.report, nik: st.nik, nama: st.nama, nikKasir: st.nikKasir, vals: st.vals };
       break;
     }
