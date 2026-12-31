@@ -15,7 +15,7 @@
 <script>
 /* Branding per hostname: zonaatien = Zona Atien, selain itu Ring Satoe. */
 window.APP_BL = /(zonabantenlama|^bantenlama\.)/i.test(location.hostname);
-window.APP_ATIEN = /(zonaatien|^atien\.)/i.test(location.hostname) || window.APP_BL;
+window.APP_ATIEN = /(zonaatien|^atien\.|^laporan\.)/i.test(location.hostname) || window.APP_BL;
 /* Ring Satoe beku: hostname lama selalu halaman lama (ring.html) + cutoff 1 Jan. */
 if (/ringsatoe/i.test(location.hostname) && location.pathname === '/') location.replace('/ring.html' + location.search);
 if (window.APP_ATIEN) {
