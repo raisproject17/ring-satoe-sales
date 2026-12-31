@@ -268,6 +268,34 @@ if (window.APP_ATIEN) {
     .sheet-box{border-radius:20px; padding:24px;}
     .toast{bottom:32px;}
   }
+  /* ============ SIDEBAR ADMIN ============ */
+  #sideToggle{display:none;}
+  body.admin-mode #navbar{position:fixed; top:0; bottom:0; left:0; right:auto; width:224px;
+    flex-direction:column; border-top:none; border-right:1px solid var(--line); padding:18px 12px;
+    gap:4px; z-index:80; overflow-y:auto;}
+  body.admin-mode #navbar::before{content:'MENU ADMIN'; font-size:11px; letter-spacing:.1em;
+    color:var(--mut); font-weight:800; padding:4px 10px 12px;}
+  body.admin-mode #navbar button{flex:0 0 auto; display:flex; align-items:center; gap:10px;
+    text-align:left; padding:12px 10px; font-size:14px; border-top:none; border-radius:10px;}
+  body.admin-mode #navbar button .ic{display:inline; font-size:18px; margin:0;}
+  body.admin-mode #navbar button.on{background:var(--acc); color:var(--acc-ink);}
+  body.admin-mode .wrap{max-width:1180px; margin-left:224px; padding-bottom:40px;}
+  @media(max-width:768px){
+    body.admin-mode .wrap{margin-left:0; padding-top:64px;}
+    body.admin-mode #navbar{transform:translateX(-105%); transition:transform .22s; width:240px;}
+    body.admin-mode.side-open #navbar{transform:none; box-shadow:var(--shadow);}
+    #sideToggle{display:flex; position:fixed; top:12px; left:12px; z-index:90;}
+    body:not(.admin-mode) #sideToggle{display:none;}
+  }
+  /* ============ TABEL PENUH ============ */
+  .tblwrap{overflow-x:auto; -webkit-overflow-scrolling:touch;}
+  table.tbl{width:100%; border-collapse:collapse; font-size:13px;}
+  table.tbl th,table.tbl td{padding:8px 7px; text-align:right; border-bottom:1px solid var(--line); white-space:nowrap;}
+  table.tbl th:first-child,table.tbl td:first-child,table.tbl th.l,table.tbl td.l{text-align:left;}
+  table.tbl thead th{color:var(--mut); font-size:11px; text-transform:uppercase; letter-spacing:.04em; background:var(--card2);}
+  table.tbl tfoot td{font-weight:800; border-top:2px solid var(--line);}
+  .st-done{color:var(--ok-ink); font-weight:800;}
+  .st-miss{color:var(--bad-ink); font-weight:800;}
   @media(min-width:1024px){
     .wrap{max-width:1080px; padding-left:24px; padding-right:24px;}
     #scr-dash:not(.hide){display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:start;}
@@ -308,6 +336,7 @@ if (window.APP_ATIEN) {
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 </head>
 <body>
+<button class="iconbtn" id="sideToggle" aria-label="Menu admin" onclick="document.body.classList.toggle('side-open')">☰</button>
 <div class="wrap">
   <nav id="navbar" class="hide"></nav>
 
@@ -435,7 +464,7 @@ if (window.APP_ATIEN) {
       </div>
       <div class="card">
         <h2>🏆 Ranking — acuan NETT SALES <span id="rankTgl" style="font-weight:400; color:var(--mut); font-size:13px;"></span></h2>
-        <div style="overflow-x:auto;"><table id="rankTbl">
+        <div style="overflow-x:auto;"><table class="tbl" id="rankTbl">
           <thead><tr><th>#</th><th>Toko</th><th>Target</th><th>NETT SALES</th><th>ACV%</th></tr></thead>
           <tbody></tbody>
         </table></div>
@@ -472,8 +501,8 @@ if (window.APP_ATIEN) {
     <div id="resKpi"></div>
     <div class="card">
       <h2>🏪 Per Toko</h2>
-      <div style="overflow-x:auto;"><table id="resTbl">
-        <thead><tr><th>Kode</th><th>Toko</th><th>Target NS</th><th>Nett Sales</th><th>% Ach</th><th>STD</th><th>APC</th><th>Acuan APC</th><th>GM%</th><th>SUEGER</th><th>PSM</th><th>PWP</th></tr></thead>
+      <div style="overflow-x:auto;"><table class="tbl" id="resTbl">
+        <thead><tr><th>Kode</th><th>Toko</th><th>Target NS</th><th>Nett Sales</th><th>% Ach</th><th>STD</th><th>APC Aktual</th><th>APC Input</th><th>Acuan APC</th><th>GM%</th><th>SUEGER</th><th>PSM</th><th>PWP</th></tr></thead>
         <tbody></tbody>
       </table></div>
       <div class="grid2" style="margin-top:12px;">
@@ -483,14 +512,14 @@ if (window.APP_ATIEN) {
     </div>
     <div class="card">
       <h2>📅 Rekap Area per Tanggal</h2>
-      <div style="overflow-x:auto;"><table id="resAreaTbl">
-        <thead><tr><th>Tgl</th><th>Target NS</th><th>Nett Sales</th><th>% Ach</th><th>STD</th><th>APC</th></tr></thead>
+      <div style="overflow-x:auto;"><table class="tbl" id="resAreaTbl">
+        <thead><tr><th>Tgl</th><th>Target NS</th><th>Nett Sales</th><th>% Ach</th><th>STD</th><th>APC Aktual</th><th>APC Input</th></tr></thead>
         <tbody></tbody>
       </table></div>
     </div>
     <div class="card">
       <h2>🗓️ Matriks per Toko</h2>
-      <div style="overflow-x:auto;"><table id="resMatTbl"><thead></thead><tbody></tbody></table></div>
+      <div style="overflow-x:auto;"><table class="tbl" id="resMatTbl"><thead></thead><tbody></tbody></table></div>
     </div>
   </div>
 
@@ -524,7 +553,7 @@ if (window.APP_ATIEN) {
         <div><label>Tanggal blok</label><input type="date" id="tgtTgl" onchange="loadTarget()"></div>
         <div><label>&nbsp;</label><button class="btn ghost sm" onclick="loadTarget()">↻ Muat</button></div>
       </div>
-      <div style="overflow-x:auto;"><table id="tgtTbl">
+      <div style="overflow-x:auto;"><table class="tbl" id="tgtTbl">
         <thead><tr><th>Toko</th><th>Target NETT SALES</th><th>Target STD</th></tr></thead>
         <tbody></tbody>
       </table></div>
@@ -637,7 +666,7 @@ if (window.APP_ATIEN) {
           <div><label>&nbsp;</label><button class="btn ghost sm" onclick="loadBeanspot()">↻ Muat ulang</button></div>
         </div>
         <div class="legend" id="beanInfo"></div>
-        <div style="overflow-x:auto;"><table id="beanTbl">
+        <div style="overflow-x:auto;"><table class="tbl" id="beanTbl">
           <thead><tr><th>Toko</th><th>Target</th><th>SHIFT 1</th><th>SHIFT 2</th><th>SHIFT 3</th><th>Total</th><th>ACV%</th></tr></thead>
           <tbody></tbody>
         </table></div>
@@ -870,6 +899,7 @@ function logout(){
   clearSess();
   try{ localStorage.removeItem('rs_prev_sess'); }catch(e){}
   S.nik=''; S.nama=''; S.role=''; S.kode=''; S.namaToko='';
+  document.body.classList.remove('admin-mode'); document.body.classList.remove('side-open');
   document.getElementById('navbar').classList.add('hide');
   showScreen('scr-login');
 }
@@ -923,7 +953,10 @@ function navItems(){
   if(S.role==='admin') return [['input','📝','INPUT LAPORAN'],['dash','📊','Dashboard'],['perf','📈','Performance'],['resume','🧾','Resume'],['target','🎯','Target'],['setting','\u2699\ufe0f','Setting'],['lapor','📄','Lap. Cabang'],['logout','🚪','Keluar']];
   return [['input','📝','INPUT LAPORAN'],['dash','📊','Dashboard'],['perf','📈','Performance'],['logout','🚪','Keluar']];
 }
+function isAdminRole(){ return S.role==='admin'||S.role==='ac'||S.role==='korwil'; }
 function renderNav(active){
+  document.body.classList.toggle('admin-mode', isAdminRole());
+  document.body.classList.remove('side-open');
   var nb=document.getElementById('navbar');
   nb.innerHTML=navItems().map(function(it){
     return '<button type="button" data-v="'+it[0]+'" class="'+(it[0]===active?'on':'')+'"><span class="ic">'+it[1]+'</span>'+it[2]+'</button>';
@@ -1172,7 +1205,7 @@ function loadForm(){
       d.fields.forEach(function(f){
         if(f.section!==lastSec){ lastSec=f.section; h+='<div class="sec">'+esc(lastSec)+'</div>'; }
         var mv=(mine.vals||{})[f.key]||{};
-        var sub='Target: '+(d.targets[f.key]!=null?ribuan(d.targets[f.key]):'-');
+        var sub=f.key==='apc'?'maks 5 digit · 12345 = 12.345':('Target: '+(d.targets[f.key]!=null?ribuan(d.targets[f.key]):'-'));
         if(f.hint) sub+=' · '+esc(f.hint);
         if(f.ttl && mv.ttl!=null) sub+=' · TTL: '+ribuan(mv.ttl);
         if(f.kind==='feebase'){ if(mv.fee!=null) sub+=' · Fee: '+ribuan(mv.fee); sub+=' · isi QTY, fee = qty × 2000'; }
@@ -1186,7 +1219,8 @@ function loadForm(){
           // Product Loss: kolom kecil = dropdown +/− (khusus iOS: keyboard numeric
           // iPhone tidak ada tombol minus), kolom besar = rupiah
           var isPloss=(f.key==='ploss');
-          var inpHtml='<input type="text" inputmode="'+im+'" data-k="'+esc(f.key)+'" value="'+(mv.a!=null?mv.a:'')+'" placeholder="0" style="flex:1;min-width:0;">';
+          var mvShow=mv.a!=null?(f.key==='apc'?ribuan(mv.a):mv.a):'';
+          var inpHtml='<input type="text" inputmode="'+im+'" data-k="'+esc(f.key)+'" value="'+mvShow+'" placeholder="0"'+(f.key==='apc'?' maxlength="6"':'')+' style="flex:1;min-width:0;">';
           if(isPloss){
             var initSign=/^-/.test(String(mv.a==null?'':mv.a))?'-':(/[0-9]/.test(String(mv.a==null?'':mv.a))?'+':'');
             inpHtml='<div style="display:flex;gap:6px;align-items:center;">'
@@ -1232,6 +1266,7 @@ function loadForm(){
         if(plossSel&&typedNeg&&!plossSel.value) plossSel.value='-';
         var isNeg=plossSel?plossSel.value==='-':typedNeg;
         var raw=i.value.replace(/[^0-9]/g,'');
+        if(k==='apc') raw=raw.slice(0,5);
         // Minus boleh diketik duluan (mis. "-5000"): pertahankan "-"
         // saat digit belum ada, supaya tidak langsung terhapus.
         if(!raw){ i.value=isNeg?'-':''; return; }
@@ -1331,6 +1366,12 @@ function saveForm(){
     if(stdInp){
       var stdV=parseIn(stdInp.value);
       if(stdV!==null && stdV>=1000){ toast('\u26a0\uFE0F STD tidak boleh lebih dari 3 digit (maks 999)'); stdInp.focus(); return; }
+    }
+    var apcInp=document.querySelector('#formBody input[data-k="apc"]');
+    if(apcInp){
+      var apcRaw=apcInp.value.replace(/[^0-9]/g,'');
+      if(!apcRaw||+apcRaw<=0){ toast('⚠️ APC (RIBUAN) wajib diisi dan tidak boleh 0'); apcInp.focus(); return; }
+      if(apcRaw.length>5){ toast('⚠️ APC (RIBUAN) maksimal 5 digit angka (cth: 12345 = 12.345)'); apcInp.focus(); return; }
     }
     var feeInp=document.querySelector('#formBody input[data-k="feebase"]');
     if(feeInp){
@@ -1467,9 +1508,10 @@ function loadDash(){
       var nDone=sh.list.filter(function(x){return x.done;}).length;
       h+='<div class="shiftsec"><div class="hd"><b>'+pair[1]+' <span style="color:var(--mut);font-weight:400;font-size:12px;">('+nDone+'/'+sh.list.length+')</span></b>'
         +'<span class="pill '+(sh.late?'late':'okt')+'">'+(sh.late?'⚠ lewat '+sh.deadline:'dl '+sh.deadline)+'</span></div>'
-        +'<div class="chips">'+sh.list.map(function(x){
-          return '<div class="chip '+(x.done?'done':'miss')+'"><b>'+esc(x.kode)+'</b><i>'+esc(x.toko||'')+'</i><span>'+(x.done?'DONE':'belum')+'</span></div>';
-        }).join('')+'</div></div>';
+        +'<div class="tblwrap"><table class="tbl"><thead><tr><th>Kode</th><th class="l">Toko</th><th>Status</th></tr></thead><tbody>'
+        +sh.list.map(function(x){
+          return '<tr><td class="l"><b>'+esc(x.kode)+'</b></td><td class="l">'+esc(x.toko||'')+'</td><td class="'+(x.done?'st-done':'st-miss')+'">'+(x.done?'DONE':'belum')+'</td></tr>';
+        }).join('')+'</tbody></table></div></div>';
     });
     document.getElementById('statusBody').innerHTML=h;
   }).catch(function(e){ toast('Gagal status: '+(e.message||e)); });
@@ -1496,18 +1538,18 @@ function loadRekap(iso){
     var t=d.total;
     var acvCls=t.acv===null?'':(t.acv>=100?'k-ok':(t.acv>=80?'':'k-bad'));
     var gapCls=t.gap<0?'k-bad':'k-ok';
-    var h='<div class="kpi-strip">'
-      +'<div class="kpi"><div class="k-label">Target</div><div class="k-val">'+ribuan(t.nettT)+'</div><div class="k-sub">gabungan</div></div>'
-      +'<div class="kpi"><div class="k-label">Aktual</div><div class="k-val">'+ribuan(t.nettA)+'</div><div class="k-sub">NETT SALES</div></div>'
-      +'<div class="kpi '+acvCls+'"><div class="k-label">Achieve%</div><div class="k-val">'+(t.acv===null?'-':t.acv.toFixed(1)+'%')+'</div><div class="k-sub">pencapaian</div></div>'
-      +'<div class="kpi '+gapCls+'"><div class="k-label">Gap</div><div class="k-val">'+(t.gap>=0?'+':'')+ribuan(t.gap)+'</div><div class="k-sub">aktual−target</div></div>'
-      +'<div class="kpi"><div class="k-label">Toko Lapor</div><div class="k-val">'+t.nDone+'<span style="font-size:14px;color:var(--mut);">/'+t.nStores+'</span></div><div class="k-sub">sudah closing</div></div>'
-      +'</div>'
-      +'<div class="legend">Total NETT SALES gabungan · STD aktual '+ribuan(t.stdA)+' / target '+ribuan(t.stdT)+'</div>'
-      +'<div class="compgrid">'+Object.keys(d.byComp).map(function(k){
+    var achS=t.acv===null?'-':t.acv.toFixed(1)+'%';
+    var h='<div class="tblwrap"><table class="tbl"><thead><tr><th>Indikator</th><th>Target</th><th>Aktual</th><th>Ach%</th><th>Gap</th></tr></thead><tbody>'
+      +'<tr><td class="l"><b>NETT SALES</b></td><td>'+ribuan(t.nettT)+'</td><td><b>'+ribuan(t.nettA)+'</b></td><td><b>'+achS+'</b></td><td>'+(t.gap>=0?'+':'')+ribuan(t.gap)+'</td></tr>'
+      +'<tr><td class="l"><b>STD</b></td><td>'+ribuan(t.stdT)+'</td><td><b>'+ribuan(t.stdA)+'</b></td><td>'+(t.stdT?(t.stdA/t.stdT*100).toFixed(1)+'%':'-')+'</td><td>'+ribuan(t.stdA-t.stdT)+'</td></tr>'
+      +'<tr><td class="l"><b>Toko Lapor</b></td><td>'+t.nStores+'</td><td><b>'+t.nDone+'</b></td><td>'+(t.nStores?Math.round(t.nDone/t.nStores*100)+'%':'-')+'</td><td>'+(t.nDone-t.nStores)+'</td></tr>'
+      +'</tbody></table></div>'
+      +'<div class="sec">Komponen</div>'
+      +'<div class="tblwrap"><table class="tbl"><thead><tr><th>Komponen</th><th>Target</th><th>Aktual</th><th>Ach%</th></tr></thead><tbody>'
+      +Object.keys(d.byComp).map(function(k){
         var c=d.byComp[k];
-        return '<div><span>'+esc(c.label)+'</span><b>'+ribuan(c.a)+'</b><small>tgt '+ribuan(c.t)+'</small></div>';
-      }).join('')+'</div>';
+        return '<tr><td class="l"><b>'+esc(c.label)+'</b></td><td>'+ribuan(c.t)+'</td><td><b>'+ribuan(c.a)+'</b></td><td>'+(c.t?(c.a/c.t*100).toFixed(1)+'%':'-')+'</td></tr>';
+      }).join('')+'</tbody></table></div>';
     body.innerHTML=h;
   }).catch(function(e){ body.innerHTML='<div class="legend">Gagal: '+esc(e.message||e)+'</div>'; });
 }
@@ -1550,16 +1592,12 @@ function loadTokoDash(){
     var acvCls=n.acv===null?'':(n.acv>=100?'k-ok':(n.acv>=80?'':'k-bad'));
     var gapCls=n.gap<0?'k-bad':'k-ok';
     document.getElementById('tokoNettBody').innerHTML=
-      '<div class="kpi-strip" style="grid-template-columns:repeat(2,1fr);">'
-      +'<div class="kpi"><div class="k-label">Target</div><div class="k-val">'+ribuan(n.t)+'</div><div class="k-sub">NETT SALES</div></div>'
-      +'<div class="kpi"><div class="k-label">Aktual</div><div class="k-val">'+ribuan(n.a)+'</div><div class="k-sub">hari ini</div></div>'
-      +'<div class="kpi '+acvCls+'"><div class="k-label">Achieve%</div><div class="k-val">'+(n.acv===null?'-':n.acv.toFixed(1)+'%')+'</div><div class="k-sub">pencapaian</div></div>'
-      +'<div class="kpi '+gapCls+'"><div class="k-label">Gap</div><div class="k-val">'+(n.gap>=0?'+':'')+ribuan(n.gap)+'</div><div class="k-sub">aktual−target</div></div>'
-      +'</div>'
-      +'<div class="kv"><span>Target STD</span><b>'+ribuan(d.std.t)+'</b></div>'
-      +'<div class="kv"><span>Aktual STD</span><b>'+ribuan(d.std.a)+'</b></div>'
-      +'<div class="kv"><span>GM% Rata-rata</span><b>'+(d.gm&&d.gm.a!=null?Number(d.gm.a).toFixed(1)+'%':'-')+'</b></div>'
-      +'<div class="legend" style="margin-top:8px;">Breakdown otomatis dari laporan S2 (closing) hari ini.</div>';
+      '<div class="tblwrap"><table class="tbl"><thead><tr><th>Indikator</th><th>Target</th><th>Aktual</th><th>Ach%</th><th>Gap</th></tr></thead><tbody>'
+      +'<tr><td class="l"><b>NETT SALES</b></td><td>'+ribuan(n.t)+'</td><td><b>'+ribuan(n.a)+'</b></td><td><b>'+(n.acv===null?'-':n.acv.toFixed(1)+'%')+'</b></td><td>'+(n.gap>=0?'+':'')+ribuan(n.gap)+'</td></tr>'
+      +'<tr><td class="l"><b>STD</b></td><td>'+ribuan(d.std.t)+'</td><td><b>'+ribuan(d.std.a)+'</b></td><td>'+(d.std.t?(d.std.a/d.std.t*100).toFixed(1)+'%':'-')+'</td><td>'+ribuan(d.std.a-d.std.t)+'</td></tr>'
+      +'<tr><td class="l"><b>GM%</b></td><td>-</td><td><b>'+(d.gm&&d.gm.a!=null?Number(d.gm.a).toFixed(1)+'%':'-')+'</b></td><td>-</td><td>-</td></tr>'
+      +'<tr><td class="l"><b>APC Input</b></td><td>-</td><td><b>'+(d.apc?ribuan(d.apc):'-')+'</b></td><td>-</td><td>-</td></tr>'
+      +'</tbody></table></div>';
   }).catch(function(e){
     body.innerHTML='<div class="legend">Gagal: '+esc(e.message||e)+'</div>';
     document.getElementById('tokoNettBody').innerHTML='';
@@ -1569,18 +1607,18 @@ function tokoDashHTML(d){
   var sh=[['s1','SHIFT 1'],['s2','SHIFT 2'],['s3','SHIFT 3']].filter(function(p){
     return p[0]!=='s3'||d.hasS3;
   });
-  var badges='<div class="shiftbadges">'+sh.map(function(p){
-    var done=d.shifts[p[0]];
-    return '<div class="sb '+(done?'done':'miss')+'"><b>'+(done?'✓ DONE':'○ belum')+'</b><span>'+p[1]+'</span></div>';
-  }).join('')+'</div>';
+  var h='<div class="tblwrap"><table class="tbl"><thead><tr><th>Shift</th><th>Status</th></tr></thead><tbody>'
+    +sh.map(function(p){
+      var done=d.shifts[p[0]];
+      return '<tr><td class="l"><b>'+p[1]+'</b></td><td class="'+(done?'st-done':'st-miss')+'">'+(done?'DONE':'belum')+'</td></tr>';
+    }).join('')+'</tbody></table></div>';
   var n=d.nett;
-  var nettRow='<div class="kv"><span>NETT SALES aktual</span><b>'+ribuan(n.a)+'</b></div>'
-    +'<div class="kv"><span>Target NETT SALES</span><b>'+ribuan(n.t)+'</b></div>'
-    +'<div class="kv"><span>ACV%</span><b>'+(n.acv===null?'-':n.acv.toFixed(1)+'%')+'</b></div>';
-  var compRows=d.comps.filter(function(c){return c.t||c.a;}).slice(0,8).map(function(c){
-    return '<div class="kv"><span>'+esc(c.label)+'</span><b>'+ribuan(c.a)+' <span style="color:var(--mut);font-weight:400;">/ '+ribuan(c.t)+'</span></b></div>';
-  }).join('');
-  return badges+nettRow+(compRows?'<div class="legend" style="margin-top:8px;">Komponen utama</div>'+compRows:'');
+  h+='<div class="tblwrap" style="margin-top:10px;"><table class="tbl"><thead><tr><th>Indikator</th><th>Target</th><th>Aktual</th><th>Ach%</th></tr></thead><tbody>'
+    +'<tr><td class="l"><b>NETT SALES</b></td><td>'+ribuan(n.t)+'</td><td><b>'+ribuan(n.a)+'</b></td><td><b>'+(n.acv===null?'-':n.acv.toFixed(1)+'%')+'</b></td></tr>'
+    +d.comps.filter(function(c){return c.t||c.a;}).map(function(c){
+      return '<tr><td class="l"><b>'+esc(c.label)+'</b></td><td>'+ribuan(c.t)+'</td><td><b>'+ribuan(c.a)+'</b></td><td>'+(c.t?(c.a/c.t*100).toFixed(1)+'%':'-')+'</td></tr>';
+    }).join('')+'</tbody></table></div>';
+  return h;
 }
 function updTrenS3Btn(){
   var opt=document.getElementById('trenToko').selectedOptions[0];
@@ -1616,16 +1654,13 @@ function drawTren(){
     var o=(p.vals||{})[comp]||{};
     return { tgl:p.tgl, v:(o.a==null?0:o.a), t:(o.t==null?0:o.t) };
   });
-  var mx=Math.max.apply(null,rows.map(function(r){return Math.max(r.v,r.t,1);}));
-  var h=rows.map(function(r){
-    var pct=Math.round(r.v/mx*100), cls=r.t&&r.v<r.t?'low':(r.t&&r.v<r.t*1.2?'mid':'');
-    var dl=r.tgl.split(',')[0];
-    return '<div class="bar-row"><span>'+esc(dl)+'</span>'
-      +'<div class="bar-track"><div class="bar-fill '+cls+'" style="width:'+pct+'%"></div></div>'
-      +'<span class="bar-num">'+ribuan(r.v)+'</span></div>';
-  }).join('');
   var totV=rows.reduce(function(a,r){return a+r.v;},0);
-  body.innerHTML='<div class="legend">14 hari terakhir · total actual: <b style="color:var(--txt)">'+ribuan(totV)+'</b></div>'+h;
+  var totT=rows.reduce(function(a,r){return a+r.t;},0);
+  body.innerHTML='<div class="tblwrap"><table class="tbl"><thead><tr><th>Tanggal</th><th>Target</th><th>Aktual</th><th>Ach%</th></tr></thead><tbody>'
+    +rows.map(function(r){
+      return '<tr><td class="l">'+esc(r.tgl)+'</td><td>'+ribuan(r.t)+'</td><td><b>'+ribuan(r.v)+'</b></td><td>'+(r.t?(r.v/r.t*100).toFixed(1)+'%':'-')+'</td></tr>';
+    }).join('')
+    +'</tbody><tfoot><tr><td class="l">TOTAL</td><td>'+ribuan(totT)+'</td><td>'+ribuan(totV)+'</td><td>'+(totT?(totV/totT*100).toFixed(1)+'%':'-')+'</td></tr></tfoot></table></div>';
 }
 
 /* ---------- admin (NIK-based) ---------- */
@@ -1740,11 +1775,11 @@ function onPpsPeriode(){
 function renderPpsValid(){
   var el=document.getElementById('pvList');
   if(!_ppsValid.length){ el.innerHTML='<div class="legend">Belum ada data valid marketing.</div>'; return; }
-  el.innerHTML='<table><thead><tr><th>Komponen</th><th>Tanggal</th><th>Nilai</th><th></th></tr></thead><tbody>'
+  el.innerHTML='<div class="tblwrap"><table class="tbl"><thead><tr><th>Komponen</th><th>Tanggal</th><th>Nilai</th><th></th></tr></thead><tbody>'
     +_ppsValid.map(function(a,i){
       return '<tr><td><b>'+ppsKompLabel(a.komp)+'</b></td><td>'+esc(a.iso)+'</td><td><b>'+ribuan(a.nilai)+'</b></td>'
         +'<td><button class="btn ghost sm" onclick="delPpsValid('+i+')">🗑️</button></td></tr>';
-    }).join('')+'</tbody></table>';
+    }).join('')+'</tbody></table></div>';
 }
 function addPpsValid(){
   var komp=document.getElementById('pvKomp').value;
@@ -1778,13 +1813,13 @@ function loadPpsCompare(){
     var blok=function(judul,rows){
       if(!rows.length) return '';
       var s='<div class="sec">'+judul+'</div>'
-        +'<table><thead><tr><th></th><th>Target</th><th>Input Toko</th><th>Data Valid</th><th>Selisih</th></tr></thead><tbody>';
+        +'<div class="tblwrap"><table class="tbl"><thead><tr><th></th><th>Target</th><th>Input Toko</th><th>Data Valid</th><th>Selisih</th></tr></thead><tbody>';
       rows.forEach(function(r){
         var flag=r.anchor?' <span title="Pakai data valid marketing ('+esc(r.anchor.iso)+')">✅</span>':'';
         var sel=r.selisih===0?'-':(r.selisih>0?'+':'')+ribuan(r.selisih);
         s+='<tr><td><b>'+esc(r.label)+'</b>'+flag+'</td><td>'+ribuan(r.target)+'</td><td>'+ribuan(r.input)+'</td><td><b>'+ribuan(r.valid)+'</b></td><td>'+sel+'</td></tr>';
       });
-      return s+'</tbody></table>';
+      return s+'</tbody></table></div>';
     };
     h+=blok('PSM per WEEK',d.psm||[]);
     h+=blok('PWP per PERIODE',d.pwp||[]);
@@ -1803,11 +1838,11 @@ function loadApprovals(){
       sel.innerHTML=S.stores.map(function(s){ return '<option value="'+esc(s.kode)+'">'+esc(s.kode)+' — '+esc(s.nama)+'</option>'; }).join('');
     }
     if(!list || !list.length){ el.innerHTML='<div class="legend">Belum ada approval.</div>'; return; }
-    el.innerHTML='<table><thead><tr><th>Tanggal</th><th>Toko</th><th>Shift</th><th>Alasan</th><th>Oleh</th><th></th></tr></thead><tbody>'
+    el.innerHTML='<div class="tblwrap"><table class="tbl"><thead><tr><th>Tanggal</th><th>Toko</th><th>Shift</th><th>Alasan</th><th>Oleh</th><th></th></tr></thead><tbody>'
       + list.map(function(a){
         return '<tr><td>'+esc(a.iso)+'</td><td><b>'+esc(a.kode)+'</b></td><td>SHIFT '+a.shift+'</td><td>'+esc(a.alasan)+'</td><td>'+esc(a.oleh)+'</td>'
           + '<td><button class="btn ghost sm" onclick="delApproval(\''+a.id+'\')">🗑️</button></td></tr>';
-      }).join('') + '</tbody></table>';
+      }).join('') + '</tbody></table></div>';
   }).catch(function(e){ document.getElementById('apList').innerHTML='<div class="legend">Gagal: '+esc(e.message||e)+'</div>'; });
 }
 function addApproval(){
@@ -1900,13 +1935,11 @@ function loadIkt(){
     else if(needSales<=0){ needTxt='-'; needSub='isi target & GM% dulu'; }
     else if(sisaHari<=0){ needTxt=ribuan(short); needSub='tidak ada sisa hari!'; needCls='neg'; }
     else{ needTxt=ribuan(short/sisaHari)+'/hari'; needSub=ribuan(short)+' ÷ '+sisaHari+' hari'; }
-    // Kartu ringkasan — pakai desain dashboard summary card (.kpi)
-    h+='<div class="kpi-strip" style="grid-template-columns:repeat(3,1fr);">';
-    h+='<div class="kpi"><div class="k-label">⏱ Time Factor</div><div class="k-val">'+(tf*100).toFixed(1)+'%</div><div class="k-sub">'+d.tanggal+' ÷ '+d.dim+' hari</div></div>';
-    h+='<div class="kpi"><div class="k-label">🎯 Fokus</div><div class="k-val" id="iktFokusTxt" style="font-size:15px;">'+fokusTxt+'</div><div class="k-sub" id="iktFokusSub">'+fokusSub+'</div></div>';
-    var needKpiCls=short>0?'k-warn':(needCls==='pos'?'k-ok':(needCls==='neg'?'k-bad':''));
-    h+='<div class="kpi '+needKpiCls+'" id="iktNeedCard"><div class="k-label">💰 Butuh / Hari</div><div class="k-val" id="iktNeedTxt" style="font-size:15px;">'+needTxt+'</div><div class="k-sub" id="iktNeedSub">'+needSub+'</div></div>';
-    h+='</div>';
+    h+='<div class="tblwrap"><table class="tbl"><thead><tr><th>Indikator</th><th>Nilai</th><th>Keterangan</th></tr></thead><tbody>';
+    h+='<tr><td class="l"><b>⏱ Time Factor</b></td><td><b>'+(tf*100).toFixed(1)+'%</b></td><td>'+d.tanggal+' ÷ '+d.dim+' hari</td></tr>';
+    h+='<tr><td class="l"><b>🎯 Fokus</b></td><td><b id="iktFokusTxt">'+fokusTxt+'</b></td><td id="iktFokusSub">'+fokusSub+'</td></tr>';
+    h+='<tr><td class="l"><b>💰 Butuh / Hari</b></td><td><b id="iktNeedTxt">'+needTxt+'</b></td><td id="iktNeedSub">'+needSub+'</td></tr>';
+    h+='</tbody></table></div>';
     // Tabel IKT
     h+='<div class="tablewrap"><table class="ikttable"><thead><tr><th>Indikator</th><th>Target</th><th>Aktual</th><th>Achieve</th><th>Gap</th></tr></thead><tbody>';
     h+='<tr><td>NETT SALES</td><td class="num">'+ribuan(TS)+'</td><td class="num">'+ribuan(AS)+'</td>'
@@ -1997,7 +2030,7 @@ function loadIkt(){
             var sht=ns-AS;
             var nTxt=document.getElementById('iktNeedTxt');
             var nSub=document.getElementById('iktNeedSub');
-            var nCard=document.getElementById('iktNeedCard');
+            var nCard=document.getElementById('iktNeedCard')||{className:''};
             if(nTxt&&nSub){
               if(sht<=0&&ns>0){ nTxt.textContent='Target tercapai ✓'; nSub.textContent='tidak ada kekurangan'; nTxt.className='k-val'; nCard.className='kpi k-ok'; }
               else if(ns<=0){ nTxt.textContent='-'; nSub.textContent='isi target & GM% dulu'; nTxt.className='k-val'; nCard.className='kpi'; }
@@ -2114,10 +2147,10 @@ function mapTargetRows(rows){
 }
 function renderTargetPreview(){
   var d=tgtExcelData, el=document.getElementById('tgtPreview');
-  var h='<table><thead><tr><th>Toko</th><th>NETT SALES</th><th>STD</th></tr></thead><tbody>'
+  var h='<div class="tblwrap"><table class="tbl"><thead><tr><th>Toko</th><th>NETT SALES</th><th>STD</th></tr></thead><tbody>'
     +d.stores.map(function(x){
       return '<tr><td><b>'+esc(x.kode)+'</b></td><td style="text-align:right;">'+ribuan(x.nett)+'</td><td style="text-align:right;">'+ribuan(x.std)+'</td></tr>';
-    }).join('')+'</tbody></table>'
+    }).join('')+'</tbody></table></div>'
     +'<div class="legend">PSM W1-4: '+d.psmW.map(ribuan).join(' / ')
     +'<br>PWP P1-2: '+d.pwpP.map(ribuan).join(' / ')
     +'<br>SERBA GRATIS P1-2: '+d.sgP.map(ribuan).join(' / ')+'</div>';
@@ -2206,23 +2239,28 @@ function loadResume(){
   run(['apiResume', S.nik, iso, resMode]).then(function(d){
     document.getElementById('resSub').textContent=d.tgl+' · '+(d.mode==='mtd'?'MTD':'Harian');
     var k=d.kpi;
-    document.getElementById('resKpi').innerHTML='<div class="kpi-strip" style="grid-template-columns:repeat(3,1fr);">'
-      +'<div class="kpi"><div class="k-label">Target NS</div><div class="k-val">'+ribuan(k.targetNS)+'</div></div>'
-      +'<div class="kpi"><div class="k-label">Nett Sales</div><div class="k-val">'+ribuan(k.nett)+'</div></div>'
-      +'<div class="kpi"><div class="k-label">% Achievement</div><div class="k-val">'+pct1(k.ach)+'</div></div>'
-      +'<div class="kpi"><div class="k-label">STD</div><div class="k-val">'+ribuan(k.std)+'</div></div>'
-      +'<div class="kpi"><div class="k-label">APC</div><div class="k-val">'+ribuan(k.apc)+'</div><div class="k-sub">acuan '+ribuan(k.apcAcuan)+'</div></div>'
-      +'<div class="kpi"><div class="k-label">GM%</div><div class="k-val">'+pct1(k.gm)+'</div></div></div>';
+    document.getElementById('resKpi').innerHTML='<div class="card"><h2>📊 Ringkasan Area</h2>'
+      +'<div class="tblwrap"><table class="tbl"><thead><tr><th>Indikator</th><th>Nilai</th></tr></thead><tbody>'
+      +'<tr><td class="l"><b>Target NS</b></td><td>'+ribuan(k.targetNS)+'</td></tr>'
+      +'<tr><td class="l"><b>Nett Sales</b></td><td><b>'+ribuan(k.nett)+'</b></td></tr>'
+      +'<tr><td class="l"><b>% Achievement</b></td><td><b>'+pct1(k.ach)+'</b></td></tr>'
+      +'<tr><td class="l"><b>STD</b></td><td>'+ribuan(k.std)+'</td></tr>'
+      +'<tr><td class="l"><b>APC Aktual</b></td><td><b>'+ribuan(k.apc)+'</b></td></tr>'
+      +'<tr><td class="l"><b>APC Input</b></td><td><b>'+(k.apcInput?ribuan(k.apcInput):'-')+'</b></td></tr>'
+      +'<tr><td class="l"><b>Acuan APC</b></td><td>'+ribuan(k.apcAcuan)+'</td></tr>'
+      +'<tr><td class="l"><b>GM%</b></td><td>'+pct1(k.gm)+'</td></tr>'
+      +'</tbody></table></div></div>';
     document.querySelector('#resTbl tbody').innerHTML=d.stores.map(function(x){
       var apcCls=(x.apcAcuan && x.apc>=x.apcAcuan)?' style="color:var(--ok);font-weight:700;"':'';
       return '<tr><td><b>'+esc(x.kode)+'</b></td><td>'+esc(x.nama)+'</td><td>'+ribuan(x.targetNS)+'</td><td>'+ribuan(x.nett)+'</td><td>'+pct1(x.ach)+'</td><td>'+ribuan(x.std)+'</td><td'+apcCls+'>'+ribuan(x.apc)+'</td>'
-        +'<td><input type="text" inputmode="numeric" class="resApcToko" data-kode="'+esc(x.kode)+'" value="'+(x.apcAcuan||'')+'" style="width:84px;"></td>'
+        +'<td><b>'+(x.apcInput?ribuan(x.apcInput):'-')+'</b></td>'
+        +'<td><input type="text" inputmode="numeric" class="resApcToko" data-kode="'+esc(x.kode)+'" value="'+(x.apcAcuan?ribuan(x.apcAcuan):'')+'" style="width:84px;"></td>'
         +'<td>'+pct1(x.gm)+'</td><td>'+ribuan(x.sueger)+'</td><td>'+ribuan(x.psm)+'</td><td>'+ribuan(x.pwp)+'</td></tr>';
-    }).join('') || '<tr><td colspan="12">Belum ada data.</td></tr>';
-    document.getElementById('resApcArea').value=(d.apcAcuan && d.apcAcuan.area) || '';
+    }).join('') || '<tr><td colspan="13">Belum ada data.</td></tr>';
+    document.getElementById('resApcArea').value=(d.apcAcuan && d.apcAcuan.area) ? ribuan(d.apcAcuan.area) : '';
     document.querySelector('#resAreaTbl tbody').innerHTML=d.areaPerTgl.map(function(x){
-      return '<tr><td>'+x.tgl+'</td><td>'+ribuan(x.targetNS)+'</td><td>'+ribuan(x.nett)+'</td><td>'+pct1(x.ach)+'</td><td>'+ribuan(x.std)+'</td><td>'+ribuan(x.apc)+'</td></tr>';
-    }).join('') || '<tr><td colspan="6">Belum ada data.</td></tr>';
+      return '<tr><td>'+x.tgl+'</td><td>'+ribuan(x.targetNS)+'</td><td>'+ribuan(x.nett)+'</td><td>'+pct1(x.ach)+'</td><td>'+ribuan(x.std)+'</td><td>'+ribuan(x.apc)+'</td><td><b>'+(x.apcInput?ribuan(x.apcInput):'-')+'</b></td></tr>';
+    }).join('') || '<tr><td colspan="7">Belum ada data.</td></tr>';
     var dim=d.dim||31, th='<tr><th>Kode</th><th>Toko</th>';
     for(var t=1;t<=dim;t++) th+='<th>'+t+'</th>';
     document.querySelector('#resMatTbl thead').innerHTML=th+'</tr>';
