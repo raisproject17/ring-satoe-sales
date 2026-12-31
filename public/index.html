@@ -988,7 +988,8 @@ function navItems(){
 }
 function isAdminRole(){ return S.role==='admin'||S.role==='ac'||S.role==='korwil'; }
 function renderNav(active){
-  document.body.classList.toggle('admin-mode', isAdminRole());
+  /* Atien: AC/korwil (4 menu) bottom bar; sidebar hanya admin. Ring tidak berubah. */
+  document.body.classList.toggle('admin-mode', window.APP_ATIEN ? S.role==='admin' : isAdminRole());
   document.body.classList.remove('side-open');
   var nb=document.getElementById('navbar');
   nb.innerHTML=navItems().map(function(it){
