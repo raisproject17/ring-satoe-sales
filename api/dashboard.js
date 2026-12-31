@@ -6,7 +6,7 @@ import {
   parseBlockMkt_, parseBlockS2_, getDb_,
   parts_, fmtTglID_, todayID_,
   fmtPct_, deadlineLate_, NAMA_BULAN_ABBR_,
-  apiGetStores,
+  apiGetStores, requireResumeNik_, configKvGet_, configKvSet_, parseNum_,
 } from '../lib/utils.js';
 import * as cache from '../lib/cache.js';
 
@@ -208,7 +208,7 @@ export async function apiRekap(iso, mode) {
     });
   }
   const stores = Object.keys(acc).map((k) => acc[k]);
-  const total = { nettT: 0, nettA: 0, stdT: 0, stdA: 0, nDone: 0, nStores: N_STORES };
+  const total = { nettT: 0, nettA: 0, stdT: 0, stdA: 0, nDone: 0, nStores: stores.length };
   stores.forEach((s) => {
     total.nettT += s.nettT; total.nettA += s.nettA;
     total.stdT += s.stdT; total.stdA += s.stdA;
@@ -468,9 +468,115 @@ export async function apiTren(kode, n) {
   return res;
 }
 
+
+/** Resume AC/admin (format Excel simulasi Area Atien).
+ *  Harian: target NS = target bulan/hari-dalam-bulan, nett = kenaikan kumulatif hari itu.
+ *  MTD: target NS = target bulan, nett = kumulatif terakhir, STD/komponen = jumlah tgl 1..iso.
+ *  Satu baca rentang S2 sebulan (prefetch), cache 120 dtk. */
+export async function apiResume(nik, iso, mode) {
+  requireResumeNik_(nik);
+  if (!iso) iso = todayID_();
+  const mtd = String(mode || '').toLowerCase() === 'mtd';
+  const ck = 'resume_' + iso + (mtd ? '_mtd' : '');
+  const hit = cache.get(ck);
+  if (hit) return JSON.parse(hit);
+  const p = parts_(iso);
+  const dim = new Date(p.y, p.m, 0).getDate();
+  const blocks = (await getAllBlocks_(TAB.S2))
+    .filter((b) => b.iso.slice(0, 7) === iso.slice(0, 7) && b.iso <= iso);
+  const acc = {};
+  const areaPerTgl = [];
+  const matriks = {};
+  let prevNett = {};
+  if (blocks.length) {
+    const sh = getDb_().getSheetByName(TAB.S2);
+    const from = blocks[0].row;
+    const to = blocks[blocks.length - 1].row + BLOCK_SIZE - 1;
+    const v = await sh.getValues(from, 1, to - from, S2_WIDTH);
+    for (const b of blocks) {
+      const blk = parseBlockS2_(v.slice(b.row - from, b.row - from + BLOCK_SIZE - 1));
+      const isEnd = b.iso === iso;
+      const d = parts_(b.iso).d;
+      let aNett = 0, aStd = 0, aTarget = 0;
+      blk.stores.forEach((s) => {
+        const k = String(s.kode).toUpperCase();
+        if (!acc[k]) acc[k] = { kode: s.kode, nama: s.toko, targetBulan: 0, nettKum: 0, nettHarian: 0,
+          std: 0, stdHarian: 0, gmSum: 0, gmN: 0, sueger: 0, psm: 0, pwp: 0,
+          suegerH: 0, psmH: 0, pwpH: 0, done: false };
+        const a = acc[k];
+        const nettT = (s.vals.nett || {}).t || 0;
+        if (nettT > 0) a.targetBulan = nettT;
+        const nettA = (s.vals.nett || {}).a;
+        const kum = (nettA === null || nettA === undefined) ? (prevNett[k] || 0) : nettA;
+        const harian = Math.max(0, kum - (prevNett[k] || 0));
+        prevNett[k] = kum;
+        a.nettKum = kum;
+        if (isEnd) {
+          a.nettHarian = harian;
+          a.stdHarian = (s.vals.std || {}).a || 0;
+          a.suegerH = ttlOf_(s, 'suegerr'); a.psmH = ttlOf_(s, 'psm'); a.pwpH = ttlOf_(s, 'pwp');
+          a.done = s.report.toUpperCase().indexOf('DONE') >= 0 && kum > 0;
+        }
+        a.std += (s.vals.std || {}).a || 0;
+        const gm = (s.vals.gm || {}).a;
+        if (gm) { a.gmSum += gm; a.gmN++; }
+        a.sueger += ttlOf_(s, 'suegerr'); a.psm += ttlOf_(s, 'psm'); a.pwp += ttlOf_(s, 'pwp');
+        if (!matriks[k]) matriks[k] = { kode: s.kode, nama: s.toko, perTgl: {} };
+        matriks[k].perTgl[d] = harian;
+        aNett += harian; aStd += (s.vals.std || {}).a || 0; aTarget += a.targetBulan;
+      });
+      areaPerTgl.push({ tgl: d, iso: b.iso, targetNS: Math.round(aTarget / dim), nett: aNett,
+        ach: aTarget ? (aNett / (aTarget / dim) * 100) : null, std: aStd,
+        apc: aStd ? Math.round(aNett / aStd) : 0 });
+    }
+  }
+  const apcAcuan = (await configKvGet_('APC_ACUAN')) || { area: 0, toko: {} };
+  const stores = Object.values(acc).map((a) => {
+    const targetNS = mtd ? a.targetBulan : Math.round(a.targetBulan / dim);
+    const nett = mtd ? a.nettKum : a.nettHarian;
+    const std = mtd ? a.std : a.stdHarian;
+    return { kode: a.kode, nama: a.nama, targetNS, nett,
+      ach: targetNS ? (nett / targetNS * 100) : null, std,
+      apc: std ? Math.round(nett / std) : 0,
+      apcAcuan: (apcAcuan.toko || {})[String(a.kode).toUpperCase()] || apcAcuan.area || 0,
+      gm: a.gmN ? (a.gmSum / a.gmN) : 0,
+      sueger: mtd ? a.sueger : a.suegerH, psm: mtd ? a.psm : a.psmH, pwp: mtd ? a.pwp : a.pwpH,
+      done: a.done };
+  }).sort((x, y) => (y.ach || 0) - (x.ach || 0));
+  const kpi = { targetNS: 0, nett: 0, std: 0, gmSum: 0, gmN: 0 };
+  stores.forEach((s) => { kpi.targetNS += s.targetNS; kpi.nett += s.nett; kpi.std += s.std;
+    if (s.gm) { kpi.gmSum += s.gm; kpi.gmN++; } });
+  kpi.ach = kpi.targetNS ? (kpi.nett / kpi.targetNS * 100) : null;
+  kpi.apc = kpi.std ? Math.round(kpi.nett / kpi.std) : 0;
+  kpi.apcAcuan = apcAcuan.area || 0;
+  kpi.gm = kpi.gmN ? (kpi.gmSum / kpi.gmN) : 0;
+  delete kpi.gmSum; delete kpi.gmN;
+  const res = { iso, tgl: fmtTglID_(iso), mode: mtd ? 'mtd' : 'harian', dim,
+    kpi, stores, areaPerTgl, matriks: Object.values(matriks), apcAcuan };
+  cache.put(ck, JSON.stringify(res), 120);
+  return res;
+}
+function ttlOf_(s, key) {
+  const v = s.vals[key] || {};
+  return (v.ttl !== undefined && v.ttl !== null) ? v.ttl : (v.a || 0);
+}
+
+/** Simpan acuan APC (area + per toko), AC/admin. */
+export async function apiResumeApcSet(nik, apc) {
+  requireResumeNik_(nik);
+  apc = apc || {};
+  const out = { area: Math.max(0, Math.round(parseNum_(apc.area) || 0)), toko: {} };
+  Object.keys(apc.toko || {}).forEach((k) => {
+    const v = Math.max(0, Math.round(parseNum_(apc.toko[k]) || 0));
+    if (v > 0) out.toko[String(k).toUpperCase()] = v;
+  });
+  await configKvSet_('APC_ACUAN', out);
+  return { ok: true, apcAcuan: out };
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
-  const { action, iso, mode, kode, n } = req.body || {};
+  const { action, iso, mode, kode, n, nik, apc } = req.body || {};
   try {
     switch (action) {
       case 'status':   return res.status(200).json(await apiStatus(iso));
@@ -479,6 +585,8 @@ export default async function handler(req, res) {
       case 'pershift':  return res.status(200).json(await apiPershift(iso));
       case 'tokodash':  return res.status(200).json(await apiTokoDash(kode, iso, mode));
       case 'tren':      return res.status(200).json(await apiTren(kode, n));
+      case 'resume':    return res.status(200).json(await apiResume(nik, iso, mode));
+      case 'resume_apc_set': return res.status(200).json(await apiResumeApcSet(nik, apc));
       default:          return res.status(400).json({ error: 'Unknown action: ' + action });
     }
   } catch (e) {
