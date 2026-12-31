@@ -1,5 +1,5 @@
 /* Input — port dari 10_api.gs: apiGetBlock, apiNotif, apiNotifToko */
-import { TAB, DEADLINE_LABEL, LAPOR_WINDOW_, S2_FIELDS, hasS3_ } from '../lib/config.js';
+import { TAB, DEADLINE_LABEL, LAPOR_WINDOW_, S2_FIELDS, hasS3_, APP_MODE } from '../lib/config.js';
 import {
   tabOf_, findBlockRow_, getAllBlocks_, readBlockMkt_, readBlockS2_,
   fmtTglID_, timeFactor_, todayID_, nowMinutes_, addDaysISO_,
@@ -17,7 +17,7 @@ export async function apiGetBlock(shift, iso, kode) {
   const row = await findBlockRow_(tab, iso);
 
   if (shift === 2) {
-    const fields = S2_FIELDS.map((f) => ({
+    const fields = S2_FIELDS.filter((f) => APP_MODE === 'atien' || f.key !== 'apc').map((f) => ({
       key: f.key, label: f.label, section: f.section, kind: f.kind || '', ttl: !!f.ttl, hint: f.hint || '',
     }));
     const blocks = await getAllBlocks_(tab);
