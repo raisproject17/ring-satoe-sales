@@ -1,5 +1,5 @@
 /* Auth — port apiLogin dari 10_api.gs */
-import { NIK_KORWIL_, APP_MODE, APP_NAME, AC_NAMA, AM_NAMA, NIK_AC_ } from '../lib/config.js';
+import { NIK_KORWIL_, APP_MODE, IS_ZONA, ZONA_NAMA, APP_NAME, AC_NAMA, AM_NAMA, NIK_AC_ } from '../lib/config.js';
 import { hasS3_ } from '../lib/config.js';
 import { apiFindToko } from '../lib/utils.js';
 
@@ -9,7 +9,7 @@ export async function apiLogin(id) {
   id = String(id || '').trim();
   if (!id) throw new Error('Isi kode toko dulu');
   const up = id.toUpperCase();
-  if (APP_MODE === 'atien' && id === String(NIK_AC_)) {
+  if (IS_ZONA && id === String(NIK_AC_)) {
     return { ok: true, role: 'ac', nik: id, nama: AC_NAMA };
   }
   if (id === NIK_KORWIL_) return { ok: true, role: 'korwil', nik: id, nama: 'Abud Ubaidillah' };
