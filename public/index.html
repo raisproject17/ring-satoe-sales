@@ -14,22 +14,25 @@
 <title>RING SATOE SALES</title>
 <script>
 /* Branding per hostname: zonaatien = Zona Atien, selain itu Ring Satoe. */
-window.APP_ATIEN = /zonaatien/i.test(location.hostname);
+window.APP_BL = /zonabantenlama/i.test(location.hostname);
+window.APP_ATIEN = /zonaatien/i.test(location.hostname) || window.APP_BL;
 /* Ring Satoe beku: hostname lama selalu halaman lama (ring.html) + cutoff 1 Jan. */
 if (/ringsatoe/i.test(location.hostname) && location.pathname === '/') location.replace('/ring.html' + location.search);
 if (window.APP_ATIEN) {
+  var ZB = window.APP_BL ? {dir:'/bantenlama',title:'Zona Banten Lama 2027 Laporan Sales',h1:'ZONA BANTEN LAMA 2027',sub:'Laporan Sales Zona Banten Lama · login pakai kode toko / NIK AC',area:'AREA BANTEN LAMA'} : {dir:'/zona',title:'Zona Atien 2027 Laporan Sales',h1:'ZONA ATIEN 2027',sub:'Laporan Sales Zona Atien · login pakai kode toko / NIK AC',area:'AREA ATIEN'};
   document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('atien');});
-  document.title = 'Zona Atien 2027 Laporan Sales';
-  document.querySelector('link[rel="manifest"]').href = '/zona/manifest.webmanifest';
-  document.querySelector('link[sizes="32x32"]').href = '/zona/favicon-32x32.png';
-  document.querySelector('link[sizes="16x16"]').href = '/zona/favicon-16x16.png';
-  document.querySelector('link[rel="apple-touch-icon"]').href = '/zona/apple-touch-icon.png';
+  document.title = ZB.title;
+  document.querySelector('link[rel="manifest"]').href = ZB.dir + '/manifest.webmanifest';
+  document.querySelector('link[sizes="32x32"]').href = ZB.dir + '/favicon-32x32.png';
+  document.querySelector('link[sizes="16x16"]').href = ZB.dir + '/favicon-16x16.png';
+  document.querySelector('link[rel="apple-touch-icon"]').href = ZB.dir + '/apple-touch-icon.png';
   document.querySelector('meta[name="theme-color"]').content = '#0a1f44';
   document.addEventListener('DOMContentLoaded', function () {
     var img = document.querySelector('.brand-logo');
-    if (img) { img.src = '/zona/logo.png'; img.alt = 'Zona Atien 2027 Laporan Sales'; img.style.width = '220px'; img.style.height = 'auto'; img.style.borderRadius = '16px'; img.style.background = '#fff'; }
-    var h1 = document.querySelector('.brand h1'); if (h1) h1.textContent = 'ZONA ATIEN 2027';
-    var sub = document.querySelector('.brand .sub'); if (sub) sub.textContent = 'Laporan Sales Zona Atien · login pakai kode toko / NIK AC';
+    if (img) { img.src = ZB.dir + '/logo.png'; img.alt = ZB.title; img.style.width = '220px'; img.style.height = 'auto'; img.style.borderRadius = '16px'; img.style.background = '#fff'; }
+    var h1 = document.querySelector('.brand h1'); if (h1) h1.textContent = ZB.h1;
+    var sub = document.querySelector('.brand .sub'); if (sub) sub.textContent = ZB.sub;
+    var rt = document.querySelector('.res-title'); if (rt) rt.textContent = 'DASHBOARD MONITORING HARIAN — ' + ZB.area;
   });
 }
 </script>
