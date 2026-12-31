@@ -81,6 +81,12 @@ export async function apiSave(shift, iso, kode, nik, nama, nikKasir, actuals) {
       throw new Error('GM% tidak valid.');
     if (gmVal < 10 || gmVal > 26)
       throw new Error('GM% harus antara 10,00 - 26,00 (input: ' + gmRaw + '). Data invalid.');
+    // Validasi: APC (ribuan) maks 5 digit angka bulat (12345 tampil 12.345)
+    const apcNew = parseNum_(actuals['apc']);
+    if (apcNew === null || apcNew <= 0)
+      throw new Error('APC (RIBUAN) wajib diisi dan tidak boleh 0.');
+    if (!Number.isInteger(apcNew) || apcNew > 99999)
+      throw new Error('APC (RIBUAN) maksimal 5 digit angka (cth: 12345).');
     // Validasi: NETT SALES tidak boleh SAMA/KURANG dari kemarin DAN tidak boleh > 3x kemarin
     // NETT bersifat kumulatif dalam sebulan: BEDA BULAN = PROSES BEDA.
     // Tgl 1 tidak punya pembanding "kemarin" yang valid (kemarin = bulan lalu,
