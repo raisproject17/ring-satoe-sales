@@ -18,6 +18,7 @@ window.APP_ATIEN = /zonaatien/i.test(location.hostname);
 /* Ring Satoe beku: hostname lama selalu halaman lama (ring.html) + cutoff 1 Jan. */
 if (/ringsatoe/i.test(location.hostname) && location.pathname === '/') location.replace('/ring.html' + location.search);
 if (window.APP_ATIEN) {
+  document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('atien');});
   document.title = 'Zona Atien 2027 Laporan Sales';
   document.querySelector('link[rel="manifest"]').href = '/zona/manifest.webmanifest';
   document.querySelector('link[sizes="32x32"]').href = '/zona/favicon-32x32.png';
@@ -270,6 +271,19 @@ if (window.APP_ATIEN) {
     .sheet-box{border-radius:20px; padding:24px;}
     .toast{bottom:32px;}
   }
+  /* Zona Atien: identitas logo navy/oranye/biru, flat, tanpa glass/gradient/glow */
+  body.atien{background:#e9eef5;}
+  body.atien .card{background:#fff;border:1px solid #c9d4e2;border-radius:6px;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;}
+  body.atien .btn{background:#0a2a5e;color:#fff;border-radius:6px;}
+  body.atien .btn.ok{background:#e86a00;color:#fff;}
+  body.atien .btn.ghost{background:#fff;color:#0a2a5e;border:1px solid #0a2a5e;}
+  body.atien #navbar{background:#0a1f44;backdrop-filter:none;-webkit-backdrop-filter:none;}
+  body.atien #navbar button{color:#b9cbe2;}
+  body.atien #navbar button.on{background:#e86a00;color:#fff;}
+  body.atien .seg{background:#dbe4f0;border-radius:6px;}
+  body.atien .seg button.on{background:#0a2a5e;color:#fff;}
+  body.atien input,body.atien select{border-radius:6px;background:#fff;}
+  body.atien .res-title,body.atien .res-sub,body.atien .res-perf-head{border-radius:0;}
   /* ============ SIDEBAR ADMIN ============ */
   #sideToggle{display:none;}
   body.admin-mode #navbar{position:fixed; top:0; bottom:0; left:0; right:auto; width:224px;
@@ -515,6 +529,7 @@ if (window.APP_ATIEN) {
     <div class="res-sub" id="resSub">-</div>
     <div class="res-pilih">
       <div><label>PILIH TANGGAL:</label><input type="date" id="resTgl" onchange="loadResume()"></div>
+      <button class="btn ok" id="btnShareResume" style="width:auto;padding:11px 18px;" onclick="bagikanResumePng()">📤 Bagikan PNG</button>
       <div class="seg" id="segResMode" style="min-width:180px;">
         <button data-m="harian" class="on" onclick="setResMode('harian')">Harian</button><button data-m="mtd" onclick="setResMode('mtd')">MTD</button>
       </div>
@@ -2256,6 +2271,7 @@ function loadResume(){
   if(S.role!=='ac' && S.role!=='admin' && S.role!=='korwil'){ toast('Khusus AC/admin'); return; }
   var iso=document.getElementById('resTgl').value || todayISO();
   run(['apiResume', S.nik, iso, resMode]).then(function(d){
+    window._resData=d; window._resIso=iso;
     var tglNum=+iso.slice(8,10), dim=d.dim||31;
     var tf=d.mode==='mtd' ? (tglNum/dim*100) : 100;
     document.getElementById('resSub').textContent=d.tgl+' · '+(d.mode==='mtd'?'MTD':'Harian')+' · Time Factor '+pct1(tf)+' · AC Prehatin · AM TTA';
@@ -2308,6 +2324,116 @@ function loadResume(){
       return r+'</tr>';
     }).join('') || '<tr><td>Belum ada data.</td></tr>';
   }).catch(function(e){ toast('❌ '+(e.message||e)); });
+}
+
+
+/* Bagikan Resume sebagai PNG format Excel (canvas, data yang sedang tampil). */
+function bagikanResumePng(){
+  var d=window._resData;
+  if(!d){ toast('Muat Resume dulu'); return; }
+  var iso=window._resIso||todayISO(), dim=d.dim||31, tglNum=+iso.slice(8,10);
+  var tf=d.mode==='mtd'?(tglNum/dim*100):100, k=d.kpi;
+  var stores=d.stores.slice().sort(function(x,y){return ATIEN_URUT.indexOf(x.kode)-ATIEN_URUT.indexOf(y.kode);});
+  var cols=[['KODE',100],['NAMA TOKO',330],['TARGET NS',210],['NETT SALES',210],['% ACH',110],['STD',90],['APC',120],['GM %',90],['SUEGER',110],['PSM',90],['PWP',90]];
+  var pad=28, W=pad*2+cols.reduce(function(a,c){return a+c[1];},0);
+  var titleH=64,subH=40,kpiH=92,perfH=48,headH=46,rowH=42,chartH=380;
+  var H=titleH+subH+14+kpiH+14+perfH+headH+rowH*stores.length+18+chartH+16;
+  var cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+  var g=cv.getContext('2d');
+  g.fillStyle='#ffffff'; g.fillRect(0,0,W,H);
+  g.fillStyle='#17365d'; g.fillRect(0,0,W,titleH);
+  g.fillStyle='#ffffff'; g.font='bold 34px system-ui,sans-serif'; g.textBaseline='alphabetic';
+  g.fillText('DASHBOARD MONITORING HARIAN — AREA ATIEN',pad,44);
+  g.fillStyle='#244061'; g.fillRect(0,titleH,W,subH);
+  g.fillStyle='#dbe7f5'; g.font='22px system-ui,sans-serif';
+  g.fillText(d.tgl+' · '+(d.mode==='mtd'?'MTD':'Harian')+' · Time Factor '+tf.toFixed(1)+'% · AC Prehatin · AM TTA',pad,titleH+28);
+  var y=titleH+subH+14;
+  var kpis=[['TOTAL TARGET NS',koma(k.targetNS),'#eaf1f8','#1f4e79'],['TOTAL NETT SALES',koma(k.nett),'#eaf1f8','#0e6b62'],
+    ['% ACHIEVEMENT AREA',pct1(k.ach),'#fff2cc','#c55a11'],['TOTAL STD (STRUK)',koma(k.std),'#eaf1f8','#1f4e79'],
+    ['RATA-RATA APC',k.apcInput?koma(k.apcInput):'-','#eaf1f8','#0e6b62'],['AVG GM %',pct1(k.gm),'#fff2cc','#c55a11']];
+  var kw=(W-pad*2)/6;
+  kpis.forEach(function(kp,i){
+    var x=pad+i*kw;
+    g.fillStyle=kp[2]; g.fillRect(x,y,kw,kpiH);
+    g.strokeStyle='#b8cce0'; g.strokeRect(x,y,kw,kpiH);
+    g.fillStyle='#17365d'; g.font='bold 19px system-ui,sans-serif'; g.textAlign='center';
+    g.fillText(kp[0],x+kw/2,y+30);
+    g.fillStyle=kp[3]; g.font='bold 32px system-ui,sans-serif';
+    g.fillText(kp[1],x+kw/2,y+74);
+  });
+  g.textAlign='left'; y+=kpiH+14;
+  g.fillStyle='#0e6b62'; g.fillRect(pad,y,W-pad*2,perfH);
+  g.fillStyle='#ffffff'; g.font='bold 26px system-ui,sans-serif';
+  g.fillText('PERFORMA '+stores.length+' TOKO PADA TANGGAL TERPILIH',pad+14,y+33);
+  y+=perfH;
+  g.fillStyle='#2f3b4c'; g.fillRect(pad,y,W-pad*2,headH);
+  var x=pad; g.fillStyle='#ffffff'; g.font='bold 20px system-ui,sans-serif'; g.textAlign='center';
+  cols.forEach(function(c){ g.fillText(c[0],x+c[1]/2,y+30); x+=c[1]; });
+  y+=headH; g.textAlign='left';
+  stores.forEach(function(s,i){
+    if(i%2){ g.fillStyle='#f4f7fa'; g.fillRect(pad,y,W-pad*2,rowH); }
+    var vals=[s.kode,s.nama,koma(s.targetNS),koma(s.nett),pct1(s.ach),koma(s.std),s.apcInput?koma(s.apcInput):'-',pct1(s.gm),koma(s.sueger),koma(s.psm),koma(s.pwp)];
+    x=pad;
+    vals.forEach(function(v,j){
+      var w=cols[j][1];
+      if(j===4&&s.ach!=null){
+        var bg=s.ach>=tf?'#c6efce':(s.ach>=tf*0.9?'#ffeb9c':'#ffc7ce');
+        var fg=s.ach>=tf?'#006100':(s.ach>=tf*0.9?'#9c5700':'#9c0006');
+        g.fillStyle=bg; g.fillRect(x,y,w,rowH);
+        g.fillStyle=fg; g.font='bold 21px system-ui,sans-serif'; g.textAlign='center';
+        g.fillText(v,x+w/2,y+28);
+      }else if(j===0){
+        g.fillStyle='#222'; g.font='21px system-ui,sans-serif'; g.textAlign='center'; g.fillText(v,x+w/2,y+28);
+      }else if(j===1){
+        g.fillStyle='#222'; g.font='21px system-ui,sans-serif'; g.textAlign='left';
+        var t=v; while(t&&g.measureText(t).width>w-14) t=t.slice(0,-1);
+        g.fillText(t,x+8,y+28);
+      }else{
+        g.fillStyle='#222'; g.font=(j===6?'bold ':'')+'21px system-ui,sans-serif'; g.textAlign='right';
+        g.fillText(v,x+w-8,y+28);
+      }
+      x+=w;
+    });
+    g.strokeStyle='#d9dee6'; g.beginPath(); g.moveTo(pad,y+rowH); g.lineTo(W-pad,y+rowH); g.stroke();
+    y+=rowH;
+  });
+  y+=18;
+  g.strokeStyle='#d9dee6'; g.strokeRect(pad,y,W-pad*2,chartH);
+  g.fillStyle='#666'; g.font='bold 26px system-ui,sans-serif'; g.textAlign='center';
+  g.fillText('Tren Target vs Nett Sales Harian Area (Tanggal 1–31)',W/2,y+38);
+  var pl=pad+110,pr=W-pad-170,pt=y+64,pb=y+chartH-52,iw=pr-pl,ih=pb-pt;
+  var mx=0; d.areaPerTgl.forEach(function(a){mx=Math.max(mx,a.targetNS||0,a.nett||0);});
+  mx=mx?Math.ceil(mx*1.15/100000000)*100000000:100000000;
+  var X=function(t){return pl+(t-1)/30*iw;}, Y=function(v){return pt+ih-(v/mx)*ih;};
+  g.font='17px system-ui,sans-serif';
+  for(var gi=0;gi<=5;gi++){ var gv=mx*gi/5,gy=Y(gv);
+    g.strokeStyle='#e3e8ef'; g.beginPath(); g.moveTo(pl,gy); g.lineTo(pr,gy); g.stroke();
+    g.fillStyle='#555'; g.textAlign='right'; g.fillText(koma(gv),pl-8,gy+6); }
+  g.textAlign='center';
+  for(var t=1;t<=31;t++) g.fillText(String(t),X(t),pb+24);
+  g.fillText('Tanggal',(pl+pr)/2,pb+46);
+  [['targetNS','#3b82f6'],['nett','#dc2626']].forEach(function(ln){
+    g.strokeStyle=ln[1]; g.lineWidth=3; g.beginPath();
+    d.areaPerTgl.forEach(function(a,i){ var px=X(a.tgl),py=Y(a[ln[0]]||0); if(i===0)g.moveTo(px,py); else g.lineTo(px,py); });
+    g.stroke(); g.lineWidth=1;
+  });
+  g.strokeStyle='#3b82f6'; g.lineWidth=4; g.beginPath(); g.moveTo(pr+18,pt+8); g.lineTo(pr+54,pt+8); g.stroke();
+  g.strokeStyle='#dc2626'; g.beginPath(); g.moveTo(pr+18,pt+36); g.lineTo(pr+54,pt+36); g.stroke(); g.lineWidth=1;
+  g.fillStyle='#333'; g.textAlign='left';
+  g.fillText('TARGET NS',pr+62,pt+14); g.fillText('NETT SALES',pr+62,pt+42);
+  cv.toBlob(function(blob){
+    if(!blob){ toast('Gagal membuat PNG'); return; }
+    var nama='resume-atien-'+iso+'-'+d.mode+'.png';
+    var file=new File([blob],nama,{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      navigator.share({files:[file],title:'Resume Zona Atien '+d.tgl}).catch(function(){});
+    }else{
+      var a=document.createElement('a');
+      a.href=URL.createObjectURL(blob); a.download=nama; a.click();
+      setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+      toast('PNG Resume terunduh');
+    }
+  },'image/png');
 }
 
 document.addEventListener('DOMContentLoaded',init);
