@@ -1,5 +1,5 @@
 // RING SATOE SALES - Service Worker (PWA installable)
-const CACHE = 'ring-satoe-v9-mobile-perf';
+const CACHE = 'ring-satoe-v10-bantenlama';
 const CORE = ['/', '/manifest.webmanifest'];
 
 self.addEventListener('install', (e) => {
