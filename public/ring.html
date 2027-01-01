@@ -187,6 +187,7 @@ if (window.APP_ATIEN) {
     background:var(--card); border:1px solid var(--line); font-size:32px; box-shadow:var(--shadow); margin-bottom:10px;}
   .brand-logo{width:120px; height:120px; border-radius:28px; box-shadow:var(--shadow); margin-bottom:10px;}
   .brand h1{margin:0;}
+  .powered{font-size:11px;font-weight:600;letter-spacing:.08em;color:var(--mut);margin:-4px 0 8px;}
   .brand .sub{margin:6px 0 0;}
   /* ============ THEME SHEET ============ */
   .sheet{position:fixed; inset:0; background:rgba(2,6,16,.55); z-index:100; display:flex;
@@ -315,6 +316,7 @@ if (window.APP_ATIEN) {
   <div id="scr-login">
     <div class="brand">
       <img class="brand-logo" src="/logo.png" alt="RING SATOE SALES">
+      <div class="powered">powered by raistech</div>
       <h1>RING SATOE SALES</h1>
       <div class="sub">Laporan Sales Ring 1 · login pakai NIK</div>
       <div style="margin-top:10px;"><button class="iconbtn" data-act="theme" title="Pilih tema" aria-label="Pilih tema">🎨</button> <button class="iconbtn hide" data-act="install" title="Install App" aria-label="Install App">📲</button></div>
@@ -2250,13 +2252,12 @@ document.addEventListener('DOMContentLoaded',init);
 <script>
 /* Cutoff Ring Satoe: 1 Jan 2027 08.30 WIB (sesudah laporan cabang pagi) -> disable, pindah Zona Atien. */
 (function(){
-  var batas=new Date('2027-01-01T08:30:00+07:00').getTime();
-  if(Date.now()>=batas && location.search.indexOf('tetap=1')<0){
+  if(location.search.indexOf('tetap=1')<0){
     document.title='Ring Satoe — Pindah ke Zona Atien';
     document.body.innerHTML='<div style="max-width:440px;margin:18vh auto;padding:24px;text-align:center;font-family:system-ui">'
       +'<h1>ZONA ATIEN 2027</h1><p>Ring Satoe sudah disable. Laporan sales pindah ke:</p>'
-      +'<p><a href="https://zonaatien.vercel.app" style="font-size:20px;font-weight:800">zonaatien.vercel.app</a></p></div>';
-    setTimeout(function(){ location.replace('https://zonaatien.vercel.app'); },3000);
+      +'<p><a href="https://laporan.jarvisrais.my.id" style="font-size:20px;font-weight:800">laporan.jarvisrais.my.id</a></p></div>';
+    setTimeout(function(){ location.replace('https://laporan.jarvisrais.my.id'); },3000);
   }
 })();
 </script>
