@@ -25,8 +25,8 @@ export async function apiSave(shift, iso, kode, nik, nama, nikKasir, actuals) {
   if (shift === 3 && !hasS3_(kode)) throw new Error('Toko ' + kode + ' tidak punya Shift 3');
   // Cutoff Ring Satoe: web disable 1 Jan 2027 08.30 WIB; API simpan ditutup 2 Jan
   // 00.00 WIB supaya laporan cabang pagi 1 Jan (retry bot) tetap bisa jalan.
-  if (!IS_ZONA && Date.now() >= new Date('2027-01-02T00:00:00+07:00').getTime())
-    throw new Error('Ring Satoe sudah disable. Pakai https://zonaatien.vercel.app');
+  if (!IS_ZONA && iso >= '2027-01-01')
+    throw new Error('Ring Satoe sudah disable. Pakai https://laporan.jarvisrais.my.id');
   await validateShiftSequence_(shift, iso, kode);
   nikKasir = String(nikKasir || '').trim();
 
@@ -85,12 +85,12 @@ export async function apiSave(shift, iso, kode, nik, nama, nikKasir, actuals) {
       throw new Error('GM% tidak valid.');
     if (gmVal < 10 || gmVal > 26)
       throw new Error('GM% harus antara 10,00 - 26,00 (input: ' + gmRaw + '). Data invalid.');
-    // Validasi: APC (ribuan) maks 5 digit angka bulat (12345 tampil 12.345)
+    // Validasi APC
     const apcNew = parseNum_(actuals['apc']);
     if (IS_ZONA && (apcNew === null || apcNew <= 0))
-      throw new Error('APC (RIBUAN) wajib diisi dan tidak boleh 0.');
+      throw new Error('APC wajib diisi.');
     if (IS_ZONA && (!Number.isInteger(apcNew) || apcNew > 99999))
-      throw new Error('APC (RIBUAN) maksimal 5 digit angka (cth: 12345).');
+      throw new Error('APC tidak valid.');
     // Validasi: NETT SALES tidak boleh SAMA/KURANG dari kemarin DAN tidak boleh > 3x kemarin
     // NETT bersifat kumulatif dalam sebulan: BEDA BULAN = PROSES BEDA.
     // Tgl 1 tidak punya pembanding "kemarin" yang valid (kemarin = bulan lalu,
