@@ -17,9 +17,9 @@
 window.APP_BL = /(zonabantenlama|^bantenlama\.)/i.test(location.hostname);
 window.APP_ATIEN = /(zonaatien|^atien\.|^laporan\.)/i.test(location.hostname) || window.APP_BL;
 /* Ring Satoe beku: hostname lama selalu halaman lama (ring.html) + cutoff 1 Jan. */
-if (/ringsatoe/i.test(location.hostname) && location.pathname === '/') location.replace('/ring.html' + location.search);
+if (/ringsatoe/i.test(location.hostname)) location.replace('https://laporan.jarvisrais.my.id');
 if (window.APP_ATIEN) {
-  var ZB = window.APP_BL ? {dir:'/bantenlama',title:'Zona Banten Lama 2027 Laporan Sales',h1:'ZONA BANTEN LAMA 2027',sub:'Laporan Sales Zona Banten Lama · login pakai kode toko / NIK AC',area:'AREA BANTEN LAMA'} : {dir:'/zona',title:'Zona Atien 2027 Laporan Sales',h1:'ZONA ATIEN 2027',sub:'Laporan Sales Zona Atien · login pakai kode toko / NIK AC',area:'AREA ATIEN'};
+  var ZB = window.APP_BL ? {dir:'/bantenlama',title:'Zona Banten Lama 2027 Laporan Sales',h1:'ZONA BANTEN LAMA 2027',area:'AREA BANTEN LAMA'} : {dir:'/zona',title:'Zona Atien 2027 Laporan Sales',h1:'ZONA ATIEN 2027',area:'AREA ATIEN'};
   document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('atien');});
   document.title = ZB.title;
   document.querySelector('link[rel="manifest"]').href = ZB.dir + '/manifest.webmanifest';
@@ -31,8 +31,8 @@ if (window.APP_ATIEN) {
     var img = document.querySelector('.brand-logo');
     if (img) { img.src = ZB.dir + '/logo.png'; img.alt = ZB.title; img.style.width = '220px'; img.style.height = 'auto'; img.style.borderRadius = '16px'; img.style.background = '#fff'; }
     var h1 = document.querySelector('.brand h1'); if (h1) h1.textContent = ZB.h1;
-    var sub = document.querySelector('.brand .sub'); if (sub) sub.textContent = ZB.sub;
     var rt = document.querySelector('.res-title'); if (rt) rt.textContent = 'DASHBOARD MONITORING HARIAN — ' + ZB.area;
+    var li = document.getElementById('loginNik'); if (li) li.placeholder = window.APP_BL ? 'cth: T937' : 'cth: 2GAH';
   });
 }
 </script>
@@ -81,10 +81,16 @@ if (window.APP_ATIEN) {
   .topbar{display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;}
   .topbar .who{font-size:13px; color:var(--mut); min-width:0;}
   .topbar .who b{color:var(--txt); font-size:16px; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
-  .iconbtn{flex:0 0 auto; width:42px; height:42px; border-radius:50%; border:1px solid var(--line);
-    background:var(--card); color:var(--txt); font-size:19px; cursor:pointer;
-    display:flex; align-items:center; justify-content:center; box-shadow:var(--shadow);}
-  .iconbtn:active{transform:scale(.92);}
+  .iconbtn{flex:0 0 auto; width:44px; height:44px; border-radius:50%; border:1px solid var(--line);
+    background:var(--card); color:var(--txt); cursor:pointer;
+    display:inline-flex; align-items:center; justify-content:center;}
+  .iconbtn svg{width:21px; height:21px; display:block;}
+  .iconbtn:active{transform:scale(.94);}
+  .iconbtn:focus-visible,#navbar button:focus-visible{outline:2px solid var(--acc); outline-offset:2px;}
+  /* Ikon tema: bulan saat terang, matahari saat gelap */
+  .themebtn .ic-sun{display:none;}
+  :root[data-theme="frost-dark"] .themebtn .ic-sun{display:block;}
+  :root[data-theme="frost-dark"] .themebtn .ic-moon{display:none;}
   /* ============ BUTTON ============ */
   input,select,button{font-size:15px; font-family:var(--font);}
   .btn{display:block; width:100%; padding:13px 16px; border:none; border-radius:12px; font-weight:700;
@@ -104,14 +110,18 @@ if (window.APP_ATIEN) {
   input:focus,select:focus{border-color:var(--acc); box-shadow:0 0 0 3px color-mix(in srgb, var(--acc) 22%, transparent);}
   input::placeholder{color:var(--mut); opacity:.7;}
   /* ============ NAVBAR ============ */
-  #navbar{position:fixed; bottom:0; left:0; right:0; background:color-mix(in srgb, var(--bg2) 78%, transparent);
-    border-top:1px solid var(--line); display:flex; z-index:50; padding-bottom:env(safe-area-inset-bottom);
+  #navbar{position:fixed; bottom:0; left:0; right:0; background:color-mix(in srgb, var(--bg2) 88%, transparent);
+    border-top:1px solid var(--line); display:flex; z-index:50; padding:6px 6px calc(6px + env(safe-area-inset-bottom));
     backdrop-filter:var(--frost-blur); -webkit-backdrop-filter:var(--frost-blur);}
-  #navbar button{flex:1; background:none; border:none; color:var(--mut); padding:11px 4px calc(12px + env(safe-area-inset-bottom));
-    font-size:11px; font-weight:600; cursor:pointer; border-top:2px solid transparent; transition:color .15s;}
-  #navbar button .ic{font-size:21px; display:block; margin-bottom:3px;}
-  #navbar button.on{color:var(--acc); border-top-color:var(--acc);}
-  #navbar button:active{transform:scale(.96);}
+  #navbar button{flex:1 1 0; min-width:0; min-height:56px; background:none; border:none; border-radius:14px; color:var(--mut);
+    padding:7px 2px 6px; font-size:10.5px; font-weight:700; letter-spacing:.01em; cursor:pointer;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+    transition:background .15s,color .15s;}
+  #navbar button .ic{display:flex; align-items:center; justify-content:center; height:24px;}
+  #navbar button .ic svg{width:23px; height:23px; display:block;}
+  #navbar button .lbl{max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.15;}
+  #navbar button.on{color:var(--acc); background:color-mix(in srgb, var(--acc) 14%, transparent);}
+  #navbar button:active{transform:scale(.97);}
   body{padding-bottom:0;}
   /* ============ SEGMENT ============ */
   .seg{display:flex; background:var(--bg2); border:1px solid var(--line); border-radius:12px; overflow:hidden;}
@@ -193,6 +203,7 @@ if (window.APP_ATIEN) {
     background:var(--card); border:1px solid var(--line); font-size:32px; box-shadow:var(--shadow); margin-bottom:10px;}
   .brand-logo{width:120px; height:120px; border-radius:28px; box-shadow:var(--shadow); margin-bottom:10px;}
   .brand h1{margin:0;}
+  .powered{font-size:11px;font-weight:600;letter-spacing:.08em;color:var(--mut);margin:-4px 0 8px;}
   .brand .sub{margin:6px 0 0;}
   /* ============ THEME SHEET ============ */
   .sheet{position:fixed; inset:0; background:rgba(2,6,16,.55); z-index:100; display:flex;
@@ -266,33 +277,112 @@ if (window.APP_ATIEN) {
     #navbar{position:sticky; top:0; border-top:none; border-bottom:1px solid var(--line);
       border-radius:0 0 16px 16px; margin-bottom:18px; z-index:60;
       backdrop-filter:var(--frost-blur); -webkit-backdrop-filter:var(--frost-blur);}
-    #navbar button{flex:0 0 auto; padding:13px 20px; font-size:13px; border-top:none; border-bottom:2px solid transparent;}
-    #navbar button .ic{display:inline; font-size:16px; margin:0 7px 0 0;}
-    #navbar button.on{border-bottom-color:var(--acc);}
+    #navbar{padding:6px;}
+    #navbar button{flex:0 0 auto; min-height:44px; padding:9px 18px; font-size:13px; flex-direction:row; gap:8px;}
+    #navbar button .ic{height:20px;}
+    #navbar button .ic svg{width:19px; height:19px;}
     #scr-login{margin-top:6vh;}
     .sheet{align-items:center; padding:20px;}
     .sheet-box{border-radius:20px; padding:24px;}
     .toast{bottom:32px;}
   }
-  /* Zona Atien: identitas logo navy/oranye/biru, flat, tanpa glass/gradient/glow */
-  body.atien{background:#e9eef5;overflow-x:clip;}
+  /* Zona: glassmorphism identitas logo navy/biru/oranye (perintah user) */
+  body.atien{overflow-x:clip;color:#0f2440;
+    background:
+      radial-gradient(720px 420px at 92% -4%, rgba(232,106,0,.30), transparent 62%),
+      radial-gradient(820px 520px at -12% 12%, rgba(2,132,199,.34), transparent 60%),
+      radial-gradient(640px 640px at 55% 108%, rgba(10,42,94,.28), transparent 62%),
+      linear-gradient(160deg,#dbeafe 0%,#eef4fb 46%,#fde8d7 100%);
+    background-attachment:fixed;}
   html:has(body.atien){overflow-x:clip;}
-  body.atien .card{background:#fff;border:1px solid #c9d4e2;border-radius:6px;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;}
-  body.atien .btn{background:#0a2a5e;color:#fff;border-radius:6px;}
-  body.atien .btn.ok{background:#e86a00;color:#fff;}
-  body.atien .btn.ghost{background:#fff;color:#0a2a5e;border:1px solid #0a2a5e;}
-  body.atien #navbar{background:#0a1f44;backdrop-filter:none;-webkit-backdrop-filter:none;}
-  body.atien #navbar button{color:#b9cbe2;}
-  body.atien #navbar button.on{background:#e86a00;color:#fff;}
-  body.atien .seg{background:#dbe4f0;border-radius:6px;}
-  body.atien .seg button.on{background:#0a2a5e;color:#fff;}
-  body.atien input,body.atien select{border-radius:6px;background:#fff;}
+  body.atien .card,body.atien .kpi,body.atien .sheet-box{
+    background:linear-gradient(145deg,rgba(255,255,255,.72),rgba(255,255,255,.42));
+    border:1px solid rgba(255,255,255,.75);border-radius:18px;
+    box-shadow:0 14px 36px rgba(10,42,94,.16),inset 0 1px 0 rgba(255,255,255,.85);
+    backdrop-filter:blur(18px) saturate(1.55);-webkit-backdrop-filter:blur(18px) saturate(1.55);}
+  body.atien .topbar{padding:10px 14px;border-radius:18px;
+    background:linear-gradient(145deg,rgba(255,255,255,.66),rgba(255,255,255,.36));
+    border:1px solid rgba(255,255,255,.72);box-shadow:0 10px 28px rgba(10,42,94,.13),inset 0 1px 0 rgba(255,255,255,.85);
+    backdrop-filter:blur(18px) saturate(1.55);-webkit-backdrop-filter:blur(18px) saturate(1.55);}
+  body.atien .iconbtn{background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.8);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);}
+  body.atien .btn{background:linear-gradient(145deg,#123c7d,#0a2a5e);color:#fff;border-radius:14px;
+    box-shadow:0 10px 24px rgba(10,42,94,.28),inset 0 1px 0 rgba(255,255,255,.35);}
+  body.atien .btn.ok{background:linear-gradient(145deg,#f57c00,#e86a00);color:#fff;
+    box-shadow:0 10px 24px rgba(232,106,0,.32),inset 0 1px 0 rgba(255,255,255,.4);}
+  body.atien .btn.ghost{background:rgba(255,255,255,.5);color:#0a2a5e;border:1px solid rgba(10,42,94,.35);
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);}
+  body.atien #navbar{background:linear-gradient(180deg,rgba(16,48,96,.78),rgba(8,28,60,.86));
+    border-top:1px solid rgba(255,255,255,.35);box-shadow:0 -12px 32px rgba(8,28,60,.28),inset 0 1px 0 rgba(255,255,255,.28);
+    backdrop-filter:blur(20px) saturate(1.5);-webkit-backdrop-filter:blur(20px) saturate(1.5);}
+  body.atien #navbar button{color:#c7d9f2;}
+  body.atien #navbar button.on{background:linear-gradient(145deg,rgba(245,124,0,.95),rgba(232,106,0,.88));color:#fff;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 8px 20px rgba(232,106,0,.35);}
+  body.atien #installBar{background:linear-gradient(145deg,rgba(18,60,125,.82),rgba(8,28,60,.88));
+    border:1px solid rgba(255,255,255,.4);box-shadow:0 18px 42px rgba(8,28,60,.38),inset 0 1px 0 rgba(255,255,255,.32);
+    backdrop-filter:blur(20px) saturate(1.5);-webkit-backdrop-filter:blur(20px) saturate(1.5);}
+  /* Tema gelap zona: kaca navy, kartu tetap terbaca */
+  html[data-theme="frost-dark"] body.atien{color:#e8f0fc;
+    background:
+      radial-gradient(720px 420px at 92% -4%, rgba(232,106,0,.26), transparent 62%),
+      radial-gradient(820px 520px at -12% 12%, rgba(2,132,199,.30), transparent 60%),
+      linear-gradient(160deg,#0a1f44 0%,#081426 55%,#1a1206 100%);
+    background-attachment:fixed;}
+  html[data-theme="frost-dark"] body.atien .card,html[data-theme="frost-dark"] body.atien .kpi,html[data-theme="frost-dark"] body.atien .sheet-box{
+    background:linear-gradient(145deg,rgba(24,48,88,.66),rgba(12,28,54,.48));
+    border-color:rgba(160,195,240,.32);color:#e8f0fc;
+    box-shadow:0 14px 36px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.16);}
+  html[data-theme="frost-dark"] body.atien .topbar{
+    background:linear-gradient(145deg,rgba(24,48,88,.62),rgba(12,28,54,.44));border-color:rgba(160,195,240,.3);}
+  html[data-theme="frost-dark"] body.atien input,html[data-theme="frost-dark"] body.atien select,html[data-theme="frost-dark"] body.atien textarea{
+    background:rgba(8,22,44,.66);color:#e8f0fc;border-color:rgba(160,195,240,.35);}
+  html[data-theme="frost-dark"] body.atien .btn.ghost{background:rgba(24,48,88,.55);color:#dbe7f5;border-color:rgba(160,195,240,.4);}
+  html[data-theme="frost-dark"] body.atien .seg{background:rgba(8,22,44,.62);}
+  html[data-theme="frost-dark"] body.atien .iconbtn{background:rgba(24,48,88,.6);border-color:rgba(160,195,240,.35);color:#f5a623;}
+  html[data-theme="frost-dark"] body.atien table.tbl thead th{background:rgba(8,22,44,.55);}
+  html[data-theme="frost-dark"] body.atien .bignum>div,html[data-theme="frost-dark"] body.atien .compgrid>div,html[data-theme="frost-dark"] body.atien .chip{background:rgba(8,22,44,.55);}
+  /* Tabel IKT mobile: semua kolom tampil penuh tanpa kepotong */
+  .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;}
+  .ikttable{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed;font-variant-numeric:tabular-nums;}
+  .ikttable th,.ikttable td{border-bottom:1px solid var(--line);padding:8px 4px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .ikttable thead th{color:var(--mut);font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;}
+  .ikttable td:first-child,.ikttable th:first-child{text-align:left;font-weight:700;width:22%;}
+  .ikttable .num{font-weight:700;}
+  .ikttable .neg{color:var(--bad);}
+  .ikttable .pos{color:var(--ok);}
+  .ikttable th:nth-child(2),.ikttable td:nth-child(2){width:22%;}
+  .ikttable th:nth-child(3),.ikttable td:nth-child(3){width:16%;}
+  .ikttable th:nth-child(4),.ikttable td:nth-child(4){width:15%;}
+  .ikttable th:nth-child(5),.ikttable td:nth-child(5){width:21%;}
+  @media(max-width:600px){.ikttable{font-size:10px;} .ikttable th{font-size:9px;letter-spacing:0;} .ikttable th,.ikttable td{padding:7px 2px;}}
+  /* Bar install PWA: muncul sesaat, bukan tombol melayang permanen */
+  #installBar{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:70;
+    max-width:520px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;
+    background:#0a1f44;color:#fff;border:1px solid #27466e;border-radius:16px;box-shadow:0 16px 40px rgba(4,16,38,.35);
+    opacity:0;transform:translateY(16px);pointer-events:none;transition:opacity .3s ease,transform .3s ease;}
+  #installBar.show{opacity:1;transform:none;pointer-events:auto;}
+  #installBar img{width:44px;height:44px;border-radius:10px;background:#fff;object-fit:contain;flex:0 0 auto;}
+  #installBar .ib-txt{flex:1;min-width:0;}
+  #installBar .ib-txt b{display:block;font-size:15px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  #installBar .ib-txt span{display:block;font-size:12px;color:#b9cbe2;margin-top:2px;}
+  #installBar .ib-go{flex:0 0 auto;border:none;border-radius:10px;background:#e86a00;color:#fff;font-weight:800;
+    padding:11px 16px;cursor:pointer;min-height:44px;}
+  #installBar .ib-x{flex:0 0 auto;width:36px;height:44px;border:none;background:none;color:#b9cbe2;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;}
+  #installBar .ib-x svg{width:18px;height:18px;}
+  @media(prefers-reduced-motion:reduce){#installBar{transition:none;}}
+  body.atien .seg{background:rgba(255,255,255,.45);border:1px solid rgba(255,255,255,.7);border-radius:14px;
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);}
+  body.atien .seg button.on{background:linear-gradient(145deg,#123c7d,#0a2a5e);color:#fff;border-radius:11px;}
+  body.atien input,body.atien select,body.atien textarea{border-radius:12px;background:rgba(255,255,255,.68);
+    border:1px solid rgba(255,255,255,.85);box-shadow:inset 0 1px 0 rgba(255,255,255,.9);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);}
   body.atien .res-title,body.atien .res-sub,body.atien .res-perf-head{border-radius:0;}
   /* Mobile: tabel lebar scroll di dalam card, halaman tidak melebar. */
   body.atien .tablewrap,body.atien .tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;width:100%;max-width:100%;min-width:0;}
   body.atien .card,body.atien .wrap{min-width:0;max-width:100%;}
   body.atien .wrap{box-sizing:border-box;}
-  body.atien .ikttable{min-width:520px;}
+  body.atien .ikttable{min-width:0;}
   body.atien #resTren svg{max-width:100%;height:auto;}
   /* ============ SIDEBAR ADMIN ============ */
   #sideToggle{display:none;}
@@ -301,9 +391,10 @@ if (window.APP_ATIEN) {
     gap:4px; z-index:80; overflow-y:auto;}
   body.admin-mode #navbar::before{content:'MENU ADMIN'; font-size:11px; letter-spacing:.1em;
     color:var(--mut); font-weight:800; padding:4px 10px 12px;}
-  body.admin-mode #navbar button{flex:0 0 auto; display:flex; align-items:center; gap:10px;
+  body.admin-mode #navbar button{flex:0 0 auto; display:flex; flex-direction:row; align-items:center; justify-content:flex-start; gap:10px;
     text-align:left; padding:12px 10px; font-size:14px; border-top:none; border-radius:10px;}
-  body.admin-mode #navbar button .ic{display:inline; font-size:18px; margin:0;}
+  body.admin-mode #navbar button .ic{height:22px;}
+  body.admin-mode #navbar button .ic svg{width:20px; height:20px;}
   body.admin-mode #navbar button.on{background:var(--acc); color:var(--acc-ink);}
   body.admin-mode .wrap{max-width:1180px; margin-left:224px; padding-bottom:40px;}
   @media(max-width:768px){
@@ -365,7 +456,7 @@ if (window.APP_ATIEN) {
       .iktcard .big{font-size:15px; word-break:break-word;}
       .iktcard .lbl{font-size:10px;}
       .iktcard .sub{font-size:10px; line-height:1.3;}
-      .ikttable{font-size:11px; min-width:520px;}
+      .ikttable{font-size:11px; min-width:0;}
       .ikttable th, .ikttable td{padding:6px 4px; white-space:nowrap;}
       .tablewrap{display:block; overflow-x:auto; -webkit-overflow-scrolling:touch; margin:0 -6px; padding:0 6px; width:auto;}
     }
@@ -393,16 +484,15 @@ if (window.APP_ATIEN) {
   <div id="scr-login">
     <div class="brand">
       <img class="brand-logo" src="/logo.png" alt="RING SATOE SALES">
+      <script>if(window.APP_ATIEN){var _bl=document.querySelector('.brand-logo');_bl.src=(window.APP_BL?'/bantenlama':'/zona')+'/logo.png';_bl.style.width='220px';_bl.style.height='auto';_bl.style.borderRadius='16px';_bl.style.background='#fff';}</script>
+      <div class="powered">powered by raistech</div>
       <h1>RING SATOE SALES</h1>
-      <div class="sub">Laporan Sales Ring 1 · login pakai NIK</div>
-      <div style="margin-top:10px;"><button class="iconbtn" data-act="theme" title="Pilih tema" aria-label="Pilih tema">🎨</button> <button class="iconbtn hide" data-act="install" title="Install App" aria-label="Install App">📲</button></div>
     </div>
     <div class="card">
       <label>Kode Toko</label>
       <input type="text" id="loginNik" placeholder="cth: 2GAH" onkeydown="if(event.key==='Enter')doLogin()" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase;">
       <div style="height:12px"></div>
       <button class="btn" onclick="doLogin()">Masuk</button>
-      <div class="legend" style="text-align:center; margin-top:10px; font-weight:600;">SILAHKAN INPUT KODE TOKO MASING-MASING</div>
     </div>
   </div>
 
@@ -437,7 +527,7 @@ if (window.APP_ATIEN) {
   <div id="scr-app" class="hide">
     <div class="topbar">
       <div class="who"><b id="whoToko">-</b><span id="whoKode">-</span></div>
-      <span style="display:inline-flex;gap:8px;align-items:center;"><button class="iconbtn" data-act="theme" title="Pilih tema" aria-label="Pilih tema">🎨</button> <button class="iconbtn hide" data-act="install" title="Install App" aria-label="Install App">📲</button></span>
+      <button type="button" class="iconbtn themebtn" data-act="theme" title="Tema" aria-label="Tema"><svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
       <div class="who" style="text-align:right;"><b id="whoUser" style="font-size:13px;">-</b><span id="whoRole">-</span></div>
     </div>
 
@@ -455,7 +545,7 @@ if (window.APP_ATIEN) {
         <div id="formBody"></div>
         <label>NIK Kasir</label>
         <input type="text" id="inNikKasir" inputmode="numeric" placeholder="NIK kasir" oninput="nikLookup('inNikKasir','inNamaKasir')">
-        <label>Nama Kasir</label>
+        <label>Nama Kasir <span id="jabatanKasir" style="font-weight:800"></span></label>
         <input type="text" id="inNamaKasir" placeholder="nama kasir">
         <div style="height:12px"></div>
         <button class="btn ok" id="btnSave" onclick="saveForm()">💾 Simpan Laporan</button>
@@ -468,7 +558,7 @@ if (window.APP_ATIEN) {
   <div id="scr-dash" class="hide">
     <div class="topbar">
       <div class="who"><b>📊 Dashboard</b><span id="dashSub">semua toko</span></div>
-      <span style="display:inline-flex;gap:8px;align-items:center;"><button class="iconbtn" data-act="theme" title="Pilih tema" aria-label="Pilih tema">🎨</button> <button class="iconbtn hide" data-act="install" title="Install App" aria-label="Install App">📲</button></span>
+      <button type="button" class="iconbtn themebtn" data-act="theme" title="Tema" aria-label="Tema"><svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
       <div class="who" style="text-align:right;"><b id="dashWho" style="font-size:13px;">-</b><span id="dashRole">-</span></div>
     </div>
     <div id="dashToko" class="hide">
@@ -571,7 +661,7 @@ if (window.APP_ATIEN) {
   <div id="scr-perf" class="hide">
     <div class="topbar">
       <div class="who"><b>📈 Performance</b><span id="iktSub">IKT — Indikator Kinerja Toko</span></div>
-      <span style="display:inline-flex;gap:8px;align-items:center;"><button class="iconbtn" data-act="theme" title="Pilih tema" aria-label="Pilih tema">🎨</button> <button class="iconbtn hide" data-act="install" title="Install App" aria-label="Install App">📲</button></span>
+      <button type="button" class="iconbtn themebtn" data-act="theme" title="Tema" aria-label="Tema"><svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
       <div class="who" style="text-align:right;"><b id="iktWho" style="font-size:13px;">-</b><span id="iktRole">-</span></div>
     </div>
     <div class="card">
@@ -579,7 +669,7 @@ if (window.APP_ATIEN) {
         <h2>📊 IKT <span id="iktTglLbl" style="font-weight:400; color:var(--mut); font-size:13px;"></span></h2>
         <div style="display:flex; gap:8px; align-items:center;">
           <input type="date" id="iktTgl" style="padding:7px; border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--fg);">
-          <button class="btn" onclick="loadIkt()">🔄</button>
+          <button type="button" class="iconbtn" onclick="loadIkt()" title="Muat ulang" aria-label="Muat ulang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg></button>
         </div>
       </div>
       <div id="iktBody" style="margin-top:12px;"><div class="skel"></div><div class="skel"></div></div>
@@ -639,7 +729,7 @@ if (window.APP_ATIEN) {
   <div id="scr-admin" class="hide">
     <div class="topbar">
       <div class="who"><b>⚙️ Setting</b><span>khusus admin</span></div>
-      <span style="display:inline-flex;gap:8px;align-items:center;"><button class="iconbtn" data-act="theme" title="Pilih tema" aria-label="Pilih tema">🎨</button> <button class="iconbtn hide" data-act="install" title="Install App" aria-label="Install App">📲</button></span>
+      <button type="button" class="iconbtn themebtn" data-act="theme" title="Tema" aria-label="Tema"><svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
     </div>
 
     <div id="adminBody">
@@ -735,9 +825,15 @@ if (window.APP_ATIEN) {
 
 
 </div>
+<div id="installBar" role="dialog" aria-label="Install App">
+  <img id="installBarLogo" src="/logo.png" alt="">
+  <div class="ib-txt"><b id="installBarTitle">Install App</b><span>powered by raistech</span></div>
+  <button type="button" class="ib-go" data-act="install">Install</button>
+  <button type="button" class="ib-x" id="installBarClose" aria-label="Tutup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</div>
 <div id="themeSheet" class="sheet hide">
   <div class="sheet-box">
-    <h2>🎨 Pilih Tema</h2>
+    <h2>Tema</h2>
     <div class="theme-opts" id="themeOpts">
       <button data-t="frost"><span class="sw"><i style="background:#dfe9f5"></i><i style="background:#ffffff"></i><i style="background:#0284c7"></i></span><b>Frost Terang</b><span class="tick">✓</span></button>
       <button data-t="frost-dark"><span class="sw"><i style="background:#0a1322"></i><i style="background:#182442"></i><i style="background:#38bdf8"></i></span><b>Frost Gelap</b><span class="tick">✓</span></button>
@@ -991,10 +1087,20 @@ function toggleAdmin(){
   inp.addEventListener('keydown',function(e){ if(e.key==='Enter') masuk(); });
   document.getElementById('admOv').addEventListener('click',function(e){ if(e.target===this) tutup(); });
 }
+var NAV_SVG={
+  input:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+  dash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+  perf:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>',
+  resume:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2Z"/><path d="M9 7h6M9 11h6"/></svg>',
+  lapor:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg>',
+  target:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>',
+  setting:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.9 2.9l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.2a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.9-2.9l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.2a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.9-2.9l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.2a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.9 2.9l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.2a1.7 1.7 0 0 0-1.4 1z"/></svg>',
+  logout:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>'
+};
 function navItems(){
-  if(S.role==='korwil' || S.role==='ac') return [['dash','📊','Dashboard'],['resume','🧾','Resume'],['perf','📈','Performance'],['lapor','📄','Lap. Cabang'],['logout','🚪','Keluar']];
-  if(S.role==='admin') return [['input','📝','INPUT LAPORAN'],['dash','📊','Dashboard'],['perf','📈','Performance'],['resume','🧾','Resume'],['target','🎯','Target'],['setting','\u2699\ufe0f','Setting'],['lapor','📄','Lap. Cabang'],['logout','🚪','Keluar']];
-  return [['input','📝','INPUT LAPORAN'],['dash','📊','Dashboard'],['perf','📈','Performance'],['logout','🚪','Keluar']];
+  if(S.role==='korwil' || S.role==='ac') return [['dash',NAV_SVG.dash,'Dashboard'],['resume',NAV_SVG.resume,'Resume'],['perf',NAV_SVG.perf,'Performance'],['lapor',NAV_SVG.lapor,'Lap. Cabang'],['logout',NAV_SVG.logout,'Keluar']];
+  if(S.role==='admin') return [['input',NAV_SVG.input,'Input Laporan'],['dash',NAV_SVG.dash,'Dashboard'],['perf',NAV_SVG.perf,'Performance'],['resume',NAV_SVG.resume,'Resume'],['target',NAV_SVG.target,'Target'],['setting',NAV_SVG.setting,'Setting'],['lapor',NAV_SVG.lapor,'Lap. Cabang'],['logout',NAV_SVG.logout,'Keluar']];
+  return [['input',NAV_SVG.input,'Input Laporan'],['dash',NAV_SVG.dash,'Dashboard'],['perf',NAV_SVG.perf,'Performance'],['logout',NAV_SVG.logout,'Keluar']];
 }
 function isAdminRole(){ return S.role==='admin'||S.role==='ac'||S.role==='korwil'; }
 function renderNav(active){
@@ -1003,7 +1109,7 @@ function renderNav(active){
   document.body.classList.remove('side-open');
   var nb=document.getElementById('navbar');
   nb.innerHTML=navItems().map(function(it){
-    return '<button type="button" data-v="'+it[0]+'" class="'+(it[0]===active?'on':'')+'"><span class="ic">'+it[1]+'</span>'+it[2]+'</button>';
+    return '<button type="button" data-v="'+it[0]+'" class="'+(it[0]===active?'on':'')+'" aria-label="'+it[2]+'"><span class="ic">'+it[1]+'</span><span class="lbl">'+it[2]+'</span></button>';
   }).join('');
   nb.classList.remove('hide');
 }
@@ -1090,8 +1196,8 @@ function init(){
     var bi=e.target.closest ? e.target.closest('[data-act="install"]') : null;
     if(bi) pwaInstall();
   });
-  /* ===== PWA Install: tombol muncul jika bisa diinstall & belum terinstall ===== */
-  var _deferredPrompt=null;
+  /* ===== PWA Install: bar muncul 5 detik lalu hilang sendiri ===== */
+  var _deferredPrompt=null, _installTimer=null;
   function _isAppInstalled(){
     try{
       if(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return true;
@@ -1099,25 +1205,39 @@ function init(){
     }catch(e){}
     return false;
   }
-  function _refreshInstallBtns(){
-    var show=!!_deferredPrompt && !_isAppInstalled();
-    var els=document.querySelectorAll('[data-act="install"]');
-    for(var i=0;i<els.length;i++) els[i].classList.toggle('hide', !show);
+  function hideInstallBar(){
+    var bar=document.getElementById('installBar');
+    if(bar) bar.classList.remove('show');
+    if(_installTimer){ clearTimeout(_installTimer); _installTimer=null; }
   }
+  function showInstallBar(){
+    if(_isAppInstalled()) return;
+    var bar=document.getElementById('installBar');
+    if(!bar) return;
+    var logo=document.getElementById('installBarLogo');
+    var title=document.getElementById('installBarTitle');
+    if(window.APP_BL){ logo.src='/bantenlama/logo.png'; title.textContent='Zona Banten Lama 2027'; }
+    else if(window.APP_ATIEN){ logo.src='/zona/logo.png'; title.textContent='Zona Atien 2027'; }
+    bar.classList.add('show');
+    if(_installTimer) clearTimeout(_installTimer);
+    _installTimer=setTimeout(hideInstallBar, 5000);
+  }
+  window.showInstallBar=showInstallBar;
+  window.hideInstallBar=hideInstallBar;
   function pwaInstall(){
-    if(!_deferredPrompt) return;
+    if(!_deferredPrompt){ hideInstallBar(); return; }
+    hideInstallBar();
     _deferredPrompt.prompt();
-    _deferredPrompt.userChoice.then(function(){ _deferredPrompt=null; _refreshInstallBtns(); });
+    _deferredPrompt.userChoice.then(function(){ _deferredPrompt=null; });
   }
+  document.getElementById('installBarClose').addEventListener('click', hideInstallBar);
   window.addEventListener('beforeinstallprompt', function(e){
-    e.preventDefault(); _deferredPrompt=e; _refreshInstallBtns();
+    e.preventDefault(); _deferredPrompt=e; showInstallBar();
   });
   window.addEventListener('appinstalled', function(){
-    _deferredPrompt=null; _refreshInstallBtns();
+    _deferredPrompt=null; hideInstallBar();
     if(typeof toast==='function') toast('App terinstall!');
   });
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', _refreshInstallBtns);
-  else _refreshInstallBtns();
   document.getElementById('navbar').addEventListener('click', function(e){
     if(window._lpSuppress && Date.now()-window._lpSuppress<600){ window._lpSuppress=0; return; }
     var b=e.target.closest ? e.target.closest('button[data-v]') : null;
@@ -1249,7 +1369,7 @@ function loadForm(){
       d.fields.forEach(function(f){
         if(f.section!==lastSec){ lastSec=f.section; h+='<div class="sec">'+esc(lastSec)+'</div>'; }
         var mv=(mine.vals||{})[f.key]||{};
-        var sub=f.key==='apc'?'maks 5 digit · 12345 = 12.345':('Target: '+(d.targets[f.key]!=null?ribuan(d.targets[f.key]):'-'));
+        var sub=f.key==='apc'?('target : '+(d.targets.apc!=null?ribuan(d.targets.apc):'-')):('Target: '+(d.targets[f.key]!=null?ribuan(d.targets[f.key]):'-'));
         if(f.hint) sub+=' · '+esc(f.hint);
         if(f.ttl && mv.ttl!=null) sub+=' · TTL: '+ribuan(mv.ttl);
         if(f.kind==='feebase'){ if(mv.fee!=null) sub+=' · Fee: '+ribuan(mv.fee); sub+=' · isi QTY, fee = qty × 2000'; }
@@ -1374,6 +1494,8 @@ function nikLookupNow(srcId, dstId){
   if(nik.length<5) return;
   run(['apiLookupNik',nik]).then(function(r){
     if(r && r.nama) document.getElementById(dstId).value=r.nama;
+    var jb=document.getElementById('jabatanKasir');
+    if(jb) jb.textContent=(r && r.jabatan)?('· '+r.jabatan):'';
   }).catch(function(){});
 }
 function saveForm(){
@@ -1414,8 +1536,8 @@ function saveForm(){
     var apcInp=document.querySelector('#formBody input[data-k="apc"]');
     if(apcInp){
       var apcRaw=apcInp.value.replace(/[^0-9]/g,'');
-      if(!apcRaw||+apcRaw<=0){ toast('⚠️ APC (RIBUAN) wajib diisi dan tidak boleh 0'); apcInp.focus(); return; }
-      if(apcRaw.length>5){ toast('⚠️ APC (RIBUAN) maksimal 5 digit angka (cth: 12345 = 12.345)'); apcInp.focus(); return; }
+      if(!apcRaw||+apcRaw<=0){ toast('⚠️ APC wajib diisi'); apcInp.focus(); return; }
+      if(apcRaw.length>5){ toast('⚠️ APC tidak valid'); apcInp.focus(); return; }
     }
     var feeInp=document.querySelector('#formBody input[data-k="feebase"]');
     if(feeInp){
@@ -1985,7 +2107,7 @@ function loadIkt(){
     h+='<tr><td class="l"><b>💰 Butuh / Hari</b></td><td><b id="iktNeedTxt">'+needTxt+'</b></td><td id="iktNeedSub">'+needSub+'</td></tr>';
     h+='</tbody></table></div>';
     // Tabel IKT
-    h+='<div class="tablewrap"><table class="ikttable"><thead><tr><th>Indikator</th><th>Target</th><th>Aktual</th><th>Achieve</th><th>Gap</th></tr></thead><tbody>';
+    h+='<div class="tablewrap"><table class="ikttable"><thead><tr><th>Indikator</th><th>Target</th><th>Aktual</th><th>ACH %</th><th>Gap</th></tr></thead><tbody>';
     h+='<tr><td>NETT SALES</td><td class="num">'+ribuan(TS)+'</td><td class="num">'+ribuan(AS)+'</td>'
       +'<td class="num">'+achS.toFixed(1)+'%</td><td class="num '+(AS-TS<0?'neg':'pos')+'">'+ribuan(AS-TS)+'</td></tr>';
     var gapG=AG-TG;
