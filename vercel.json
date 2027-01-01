@@ -59,5 +59,18 @@
       ],
       "source": "/zona/(.*)"
     }
+  ],
+  "redirects": [
+    {
+      "source": "/((?!api/).*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "ringsatoe.vercel.app"
+        }
+      ],
+      "destination": "https://laporan.jarvisrais.my.id",
+      "permanent": true
+    }
   ]
 }
