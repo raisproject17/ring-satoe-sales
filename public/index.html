@@ -637,7 +637,7 @@ if (window.APP_ATIEN) {
     <div id="resKpi"></div>
     <div class="res-perf-head" id="resPerfHead">PERFORMA 18 TOKO PADA TANGGAL TERPILIH</div>
     <div class="tblwrap" style="margin-bottom:14px;"><table class="res-tbl" id="resTbl">
-      <thead><tr><th>KODE</th><th>NAMA TOKO</th><th>TARGET NS</th><th>NETT SALES</th><th>% ACH</th><th>STD</th><th>APC</th><th>GM %</th><th>SUEGER</th><th>PSM</th><th>PWP</th></tr></thead>
+      <thead><tr><th>KODE</th><th>NAMA TOKO</th><th>TARGET NS</th><th>NETT SALES</th><th>% ACH</th><th>STD</th><th>APC</th><th>GM %</th><th>PSM</th><th>PWP</th><th>SG</th><th>SUEGER</th></tr></thead>
       <tbody></tbody>
     </table></div>
     <div class="card">
@@ -1370,9 +1370,8 @@ function loadForm(){
         if(f.section!==lastSec){ lastSec=f.section; h+='<div class="sec">'+esc(lastSec)+'</div>'; }
         var mv=(mine.vals||{})[f.key]||{};
         var sub=f.key==='apc'?('target : '+(d.targets.apc!=null?ribuan(d.targets.apc):'-')):('Target: '+(d.targets[f.key]!=null?ribuan(d.targets[f.key]):'-'));
-        if(f.hint) sub+=' · '+esc(f.hint);
         if(f.ttl && mv.ttl!=null) sub+=' · TTL: '+ribuan(mv.ttl);
-        if(f.kind==='feebase'){ if(mv.fee!=null) sub+=' · Fee: '+ribuan(mv.fee); sub+=' · isi QTY, fee = qty × 2000'; }
+        if(f.kind==='feebase'){ if(mv.fee!=null) sub+=' · Fee: '+ribuan(mv.fee); }
         if(f.kind==='oneshoot'){
           h+='<div class="frow"><div class="lbl"><b>Penjualan</b><span>Oneshoot (Shaped Bottle) · '+esc(sub)+'</span></div>'
             +'<input type="text" inputmode="numeric" data-k="'+esc(f.key)+'" value="'+(mv.a!=null?mv.a:'')+'" placeholder="0"></div>'
@@ -1383,7 +1382,7 @@ function loadForm(){
           // Product Loss: kolom kecil = dropdown +/− (khusus iOS: keyboard numeric
           // iPhone tidak ada tombol minus), kolom besar = rupiah
           var isPloss=(f.key==='ploss');
-          var mvShow=mv.a!=null?(f.key==='apc'?ribuan(mv.a):mv.a):'';
+          var mvShow=mv.a!=null?(f.key==='apc'?ribuan(mv.a):(f.key==='gm'?Number(mv.a).toFixed(2).replace('.',','):mv.a)):'';
           var inpHtml='<input type="text" inputmode="'+im+'" data-k="'+esc(f.key)+'" value="'+mvShow+'" placeholder="0"'+(f.key==='apc'?' maxlength="6"':'')+' style="flex:1;min-width:0;">';
           if(isPloss){
             var initSign=/^-/.test(String(mv.a==null?'':mv.a))?'-':(/[0-9]/.test(String(mv.a==null?'':mv.a))?'+':'');
@@ -1431,6 +1430,7 @@ function loadForm(){
         var isNeg=plossSel?plossSel.value==='-':typedNeg;
         var raw=i.value.replace(/[^0-9]/g,'');
         if(k==='apc') raw=raw.slice(0,5);
+        if(k==='std') raw=raw.slice(0,3);
         // Minus boleh diketik duluan (mis. "-5000"): pertahankan "-"
         // saat digit belum ada, supaya tidak langsung terhapus.
         if(!raw){ i.value=isNeg?'-':''; return; }
@@ -2407,7 +2407,7 @@ function loadResume(){
     window._resData=d; window._resIso=iso;
     var tglNum=+iso.slice(8,10), dim=d.dim||31;
     var tf=d.mode==='mtd' ? (tglNum/dim*100) : 100;
-    document.getElementById('resSub').textContent=d.tgl+' · '+(d.mode==='mtd'?'MTD':'Harian')+' · Time Factor '+pct1(tf)+' · AC Prehatin · AM TTA';
+    document.getElementById('resSub').textContent=d.tgl+' · '+(d.mode==='mtd'?'MTD · Time Factor '+pct1(tf):'Harian')+' · AC '+(d.ac||(window.APP_BL?'Abud Ubaidillah':'Prehatin'))+' · AM '+(d.am||'TTA');
     var k=d.kpi;
     document.getElementById('resKpi').innerHTML='<div class="res-kpis">'
       +'<div class="res-kpi"><span>TOTAL TARGET NS</span><b>'+koma(k.targetNS)+'</b></div>'
@@ -2421,7 +2421,7 @@ function loadResume(){
     document.querySelector('#resTbl tbody').innerHTML=stores.map(function(x){
       return '<tr><td class="c">'+esc(x.kode)+'</td><td class="l">'+esc(x.nama)+'</td><td>'+koma(x.targetNS)+'</td><td>'+koma(x.nett)+'</td>'
         +'<td class="c '+achCls(x.ach,tf)+'">'+pct1(x.ach)+'</td><td>'+koma(x.std)+'</td><td><b>'+(x.apcInput?koma(x.apcInput):'-')+'</b></td>'
-        +'<td>'+pct1(x.gm)+'</td><td>'+koma(x.sueger)+'</td><td>'+koma(x.psm)+'</td><td>'+koma(x.pwp)+'</td></tr>';
+        +'<td>'+pct1(x.gm)+'</td><td>'+koma(x.psm)+'</td><td>'+koma(x.pwp)+'</td><td>'+koma(x.sg)+'</td><td>'+koma(x.sueger)+'</td></tr>';
     }).join('') || '<tr><td colspan="11">Belum ada data.</td></tr>';
     document.querySelector('#resAreaTbl tbody').innerHTML=d.areaPerTgl.map(function(x){
       return '<tr><td>'+x.tgl+'</td><td>'+koma(x.targetNS)+'</td><td>'+koma(x.nett)+'</td><td class="'+achCls(x.ach,100)+'">'+pct1(x.ach)+'</td><td>'+koma(x.std)+'</td><td><b>'+(x.apcInput?koma(x.apcInput):'-')+'</b></td></tr>';
@@ -2467,7 +2467,7 @@ function bagikanResumePng(){
   var iso=window._resIso||todayISO(), dim=d.dim||31, tglNum=+iso.slice(8,10);
   var tf=d.mode==='mtd'?(tglNum/dim*100):100, k=d.kpi;
   var stores=d.stores.slice().sort(function(x,y){return ATIEN_URUT.indexOf(x.kode)-ATIEN_URUT.indexOf(y.kode);});
-  var cols=[['KODE',100],['NAMA TOKO',330],['TARGET NS',210],['NETT SALES',210],['% ACH',110],['STD',90],['APC',120],['GM %',90],['SUEGER',110],['PSM',90],['PWP',90]];
+  var cols=[['KODE',100],['NAMA TOKO',330],['TARGET NS',210],['NETT SALES',210],['% ACH',110],['STD',90],['APC',120],['GM %',90],['PSM',90],['PWP',90],['SG',90],['SUEGER',110]];
   var pad=28, W=pad*2+cols.reduce(function(a,c){return a+c[1];},0);
   var titleH=64,subH=40,kpiH=92,perfH=48,headH=46,rowH=42,chartH=380;
   var H=titleH+subH+14+kpiH+14+perfH+headH+rowH*stores.length+18+chartH+16;
@@ -2476,10 +2476,10 @@ function bagikanResumePng(){
   g.fillStyle='#ffffff'; g.fillRect(0,0,W,H);
   g.fillStyle='#17365d'; g.fillRect(0,0,W,titleH);
   g.fillStyle='#ffffff'; g.font='bold 34px system-ui,sans-serif'; g.textBaseline='alphabetic';
-  g.fillText('DASHBOARD MONITORING HARIAN — AREA ATIEN',pad,44);
+  g.fillText('DASHBOARD MONITORING HARIAN — '+(window.APP_BL?'AREA BANTEN LAMA':'AREA ATIEN'),pad,44);
   g.fillStyle='#244061'; g.fillRect(0,titleH,W,subH);
   g.fillStyle='#dbe7f5'; g.font='22px system-ui,sans-serif';
-  g.fillText(d.tgl+' · '+(d.mode==='mtd'?'MTD':'Harian')+' · Time Factor '+tf.toFixed(1)+'% · AC Prehatin · AM TTA',pad,titleH+28);
+  g.fillText(d.tgl+' · '+(d.mode==='mtd'?'MTD · Time Factor '+tf.toFixed(1)+'%':'Harian')+' · AC '+(d.ac||(window.APP_BL?'Abud Ubaidillah':'Prehatin'))+' · AM '+(d.am||'TTA'),pad,titleH+28);
   var y=titleH+subH+14;
   var kpis=[['TOTAL TARGET NS',koma(k.targetNS),'#eaf1f8','#1f4e79'],['TOTAL NETT SALES',koma(k.nett),'#eaf1f8','#0e6b62'],
     ['% ACHIEVEMENT AREA',pct1(k.ach),'#fff2cc','#c55a11'],['TOTAL STD (STRUK)',koma(k.std),'#eaf1f8','#1f4e79'],
@@ -2505,7 +2505,7 @@ function bagikanResumePng(){
   y+=headH; g.textAlign='left';
   stores.forEach(function(s,i){
     if(i%2){ g.fillStyle='#f4f7fa'; g.fillRect(pad,y,W-pad*2,rowH); }
-    var vals=[s.kode,s.nama,koma(s.targetNS),koma(s.nett),pct1(s.ach),koma(s.std),s.apcInput?koma(s.apcInput):'-',pct1(s.gm),koma(s.sueger),koma(s.psm),koma(s.pwp)];
+    var vals=[s.kode,s.nama,koma(s.targetNS),koma(s.nett),pct1(s.ach),koma(s.std),s.apcInput?koma(s.apcInput):'-',pct1(s.gm),koma(s.psm),koma(s.pwp),koma(s.sg),koma(s.sueger)];
     x=pad;
     vals.forEach(function(v,j){
       var w=cols[j][1];
@@ -2556,7 +2556,7 @@ function bagikanResumePng(){
   g.fillText('TARGET NS',pr+62,pt+14); g.fillText('NETT SALES',pr+62,pt+42);
   cv.toBlob(function(blob){
     if(!blob){ toast('Gagal membuat PNG'); return; }
-    var nama='resume-atien-'+iso+'-'+d.mode+'.png';
+    var nama='resume-'+(window.APP_BL?'bantenlama':'atien')+'-'+iso+'-'+d.mode+'.png';
     var file=new File([blob],nama,{type:'image/png'});
     if(navigator.canShare&&navigator.canShare({files:[file]})){
       navigator.share({files:[file],title:'Resume Zona Atien '+d.tgl}).catch(function(){});
