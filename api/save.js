@@ -61,7 +61,7 @@ export async function apiSave(shift, iso, kode, nik, nama, nikKasir, actuals) {
     const stdNew = parseNum_(actuals['std']);
     if (stdNew === null || stdNew <= 0)
       throw new Error('STD wajib diisi dan tidak boleh 0.');
-    if (stdNew >= 1000)
+    if (!Number.isInteger(stdNew) || stdNew >= 1000)
       throw new Error('STD tidak boleh lebih dari 3 digit (maks 999).');
     // Validasi: FEEBASE maks 3 digit (qty, bukan rupiah)
     const feeNew = parseNum_(actuals['feebase']);
@@ -91,7 +91,7 @@ export async function apiSave(shift, iso, kode, nik, nama, nikKasir, actuals) {
       throw new Error('APC wajib diisi.');
     if (IS_ZONA && (!Number.isInteger(apcNew) || apcNew > 99999))
       throw new Error('APC tidak valid.');
-    // Validasi: NETT SALES tidak boleh SAMA/KURANG dari kemarin DAN tidak boleh > 3x kemarin
+    // Validasi: NETT SALES tidak boleh SAMA/KURANG dari kemarin DAN tidak boleh > 2x kemarin
     // NETT bersifat kumulatif dalam sebulan: BEDA BULAN = PROSES BEDA.
     // Tgl 1 tidak punya pembanding "kemarin" yang valid (kemarin = bulan lalu,
     // nilainya akumulasi sebulan penuh — mis. 31 Okt Rp 430 jt vs input 1 Nov
@@ -109,9 +109,9 @@ export async function apiSave(shift, iso, kode, nik, nama, nikKasir, actuals) {
             if (prevNett !== null && prevNett > 0) {
               if (nettNew <= prevNett)
                 throw new Error('NETT_KEMARIN: sales tidak boleh =/< dari kemaren, pastikan check kembali untuk EOD dan Daily Performance (kemarin Rp ' + fmtRibuan_(prevNett) + ', input Rp ' + fmtRibuan_(nettNew) + ').');
-              if (nettNew > prevNett * 3)
+              if (nettNew >= prevNett * 2)
                 throw new Error('NETT SALES Rp ' + fmtRibuan_(nettNew) +
-                  ' tidak boleh lebih dari 3x kemarin (maks Rp ' + fmtRibuan_(prevNett * 3) + '). Periksa kembali input.');
+                  ' tidak boleh 2x lipat dari kemarin (kemarin Rp ' + fmtRibuan_(prevNett) + '). Periksa kembali input.');
             }
           }
         }
